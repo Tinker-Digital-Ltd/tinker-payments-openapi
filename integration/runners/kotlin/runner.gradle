@@ -1,0 +1,20 @@
+// Use the SDK's existing compiler dependency; no separately installed Kotlin is needed.
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def runnerSource = System.getenv('TINKER_KOTLIN_RUNNER_SOURCE')
+    def runnerOutput = new File(System.getenv('TINKER_KOTLIN_RUNNER_OUTPUT'))
+    project.tasks.register('compileLifecycleRunner', JavaExec) {
+        dependsOn(project.tasks.named('classes'))
+        classpath = project.configurations.getByName('kotlinCompilerClasspath')
+        mainClass.set('org.jetbrains.kotlin.cli.jvm.K2JVMCompiler')
+        doFirst {
+            runnerOutput.mkdirs()
+            args('-jvm-target', '17', '-no-stdlib', '-no-reflect',
+                '-classpath', project.sourceSets.main.runtimeClasspath.asPath,
+                '-d', runnerOutput.absolutePath, runnerSource)
+        }
+        doLast {
+            new File(runnerOutput, 'classpath').text = project.sourceSets.main.runtimeClasspath.asPath
+        }
+    }
+}
