@@ -20,3 +20,6 @@ ruby-client/
 
 # OS
 Thumbs.db
+
+# Python contract validation cache
+__pycache__/

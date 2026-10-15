@@ -31,3 +31,6 @@ properties:
     type: string
   failure_message:
     type: string
+  payment_conflict:
+    type: boolean
+    description: A successful payment conflicts with earlier cancellation evidence.
