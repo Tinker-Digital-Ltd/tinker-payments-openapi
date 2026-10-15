@@ -1,0 +1,12 @@
+type: object
+required:
+- min
+- max
+- unit
+properties:
+  min:
+    type: integer
+  max:
+    type: integer
+  unit:
+    type: string

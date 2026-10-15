@@ -1,0 +1,11 @@
+description: Request to authenticate and obtain JWT token
+title: AuthenticateRequest
+type: object
+properties:
+  credentials:
+    type: string
+    format: binary
+    description: Base64 encoded credentials in format "public_key:secret_key"
+    example: "cHVibGljX2tleTpzZWNyZXRfa2V5"
+required:
+  - credentials

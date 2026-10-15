@@ -1,0 +1,7 @@
+type: string
+enum:
+- requested
+- processing
+- cancelled
+- rejected
+- outcome_unknown

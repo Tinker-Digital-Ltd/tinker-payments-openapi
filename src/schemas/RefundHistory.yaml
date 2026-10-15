@@ -1,0 +1,17 @@
+type: object
+required:
+- refunded_amount
+- refundable_amount
+- refund_capability
+- refunds
+properties:
+  refunded_amount:
+    type: number
+  refundable_amount:
+    type: number
+  refund_capability:
+    $ref: ./RefundCapability.yaml
+  refunds:
+    type: array
+    items:
+      $ref: ./Refund.yaml

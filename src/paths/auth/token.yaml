@@ -1,0 +1,51 @@
+post:
+  operationId: authenticate
+  summary: Authenticate application and obtain JWT token
+  description: 'Authenticate using base64 encoded credentials (public_key:secret_key)
+    to obtain a JWT token.
+
+    The token can then be used to authenticate API requests using Bearer authentication.
+
+    '
+  tags:
+  - Authentication
+  requestBody:
+    required: true
+    content:
+      application/x-www-form-urlencoded:
+        schema:
+          $ref: ../../schemas/AuthenticateRequest.yaml
+        encoding:
+          credentials:
+            contentType: text/plain
+  responses:
+    '200':
+      description: Authentication successful
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+              data:
+                $ref: ../../schemas/AuthenticateResponse.yaml
+              meta:
+                type: object
+                additionalProperties: true
+          example:
+            success: true
+            data:
+              token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBfaWQiOiIxMjM0NTY3OCIsImV4cCI6MTYwOTQ1NjgwMH0.signature
+              expires_in: 3600
+              token_type: Bearer
+    '400':
+      $ref: ../../components/responses.yaml#/BadRequestError
+    '401':
+      $ref: ../../components/responses.yaml#/UnauthorizedError
+    '500':
+      $ref: ../../components/responses.yaml#/InternalServerError
+  security: []

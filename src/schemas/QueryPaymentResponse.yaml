@@ -1,0 +1,59 @@
+description: Payment details response
+title: QueryPaymentResponse
+type: object
+properties:
+  id:
+    type: string
+    description: Payment ID
+    example: "550e8400-e29b-41d4-a716-446655440000"
+  status:
+    type: string
+    description: Current payment status
+    example: "success"
+    enum:
+      - pending
+      - success
+      - completed
+      - succeeded
+      - failed
+      - blocked
+      - refunded
+      - cancelled
+      - expired
+      - abandoned
+      - reversed
+  reference:
+    type: string
+    description: Payment reference
+    example: "PAY-abc123def456"
+  amount:
+    type: number
+    format: double
+    description: Payment amount
+    example: 100.50
+  currency:
+    type: string
+    description: Currency code
+    example: "KES"
+  paid_at:
+    type: string
+    format: date-time
+    nullable: true
+    description: Timestamp when payment was completed (null if not paid)
+    example: "2024-01-15T10:30:00Z"
+  created_at:
+    type: string
+    format: date-time
+    description: Timestamp when payment was created
+    example: "2024-01-15T10:25:00Z"
+  channel:
+    type: string
+    description: Payment channel/method used
+    example: "mobile_money"
+required:
+  - id
+  - status
+  - reference
+  - amount
+  - currency
+  - created_at

@@ -1,0 +1,34 @@
+description: Response after initiating a payment
+title: InitiatePaymentResponse
+type: object
+properties:
+  paymentReference:
+    type: string
+    description: Unique payment reference for tracking this transaction
+    example: PAY-abc123def456
+  status:
+    type: string
+    description: Current payment status
+    example: pending
+    enum:
+    - pending
+    - success
+    - completed
+    - succeeded
+    - failed
+    - blocked
+    - refunded
+    - cancelled
+    - expired
+    - abandoned
+    - reversed
+  authorizationUrl:
+    type: string
+    format: uri
+    description: URL for customer to complete payment (if applicable)
+    example: https://payments.gateway.com/checkout/abc123
+    nullable: true
+required:
+- paymentReference
+- status
+- authorizationUrl

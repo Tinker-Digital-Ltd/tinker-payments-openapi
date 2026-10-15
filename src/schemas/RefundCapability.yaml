@@ -1,0 +1,25 @@
+type: object
+required:
+- supported
+- partial
+- reasons
+- max_amount
+- review_required
+- execution
+properties:
+  supported:
+    type: boolean
+  partial:
+    type: boolean
+  reasons:
+    type: array
+    items:
+      type: string
+  max_amount:
+    type: number
+  review_required:
+    type: boolean
+  execution:
+    type: string
+  unavailable_reason:
+    type: string

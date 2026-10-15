@@ -1,0 +1,13 @@
+type: object
+required:
+- payout_method_id
+- amount
+properties:
+  payout_method_id:
+    type: string
+  amount:
+    type: number
+    minimum: 0
+    exclusiveMinimum: true
+  currency:
+    type: string

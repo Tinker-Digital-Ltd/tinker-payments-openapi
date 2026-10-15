@@ -1,0 +1,15 @@
+type: object
+required:
+- page
+- per_page
+- total
+- total_pages
+properties:
+  page:
+    type: integer
+  per_page:
+    type: integer
+  total:
+    type: integer
+  total_pages:
+    type: integer

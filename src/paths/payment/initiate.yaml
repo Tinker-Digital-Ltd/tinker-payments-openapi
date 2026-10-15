@@ -1,0 +1,72 @@
+post:
+  operationId: initiatePayment
+  summary: Initiate a payment transaction
+  description: 'Create a new payment transaction through the specified payment gateway.
+
+
+    **Gateway-specific requirements:**
+
+    - **Mpesa**: `customerPhone` is required
+
+    - **Paystack**: `customerEmail` is required and must be a valid email
+
+    - **Stripe**: `customerEmail` is required and must be a valid email
+
+
+    The response includes an `authorization_url` that should be used to redirect the
+    customer
+
+    to complete the payment.
+
+    '
+  tags:
+  - Payments
+  security:
+  - BearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/InitiatePaymentRequest.yaml
+        example:
+          amount: 100.5
+          currency: KES
+          gateway: mpesa
+          merchantReference: ORDER-12345
+          returnUrl: https://example.com/webhooks/payment
+          customerPhone: '+254712345678'
+          transactionDesc: 'Payment for order #12345'
+          metadata:
+            order_id: '12345'
+            customer_id: '67890'
+  responses:
+    '201':
+      description: Payment initiated successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+              data:
+                $ref: ../../schemas/InitiatePaymentResponse.yaml
+              meta:
+                type: object
+                additionalProperties: true
+          example:
+            success: true
+            data:
+              paymentReference: PAY-abc123def456
+              status: pending
+              authorizationUrl: https://payments.gateway.com/checkout/abc123
+    '400':
+      $ref: ../../components/responses.yaml#/BadRequestError
+    '401':
+      $ref: ../../components/responses.yaml#/UnauthorizedError
+    '500':
+      $ref: ../../components/responses.yaml#/InternalServerError

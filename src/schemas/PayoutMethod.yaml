@@ -1,0 +1,26 @@
+type: object
+required:
+- id
+- method_type
+- currency
+- status
+- is_verified
+- is_default
+- masked_destination
+properties:
+  id:
+    type: string
+  method_type:
+    type: string
+  provider:
+    type: string
+  currency:
+    type: string
+  status:
+    type: string
+  is_verified:
+    type: boolean
+  is_default:
+    type: boolean
+  masked_destination:
+    type: string

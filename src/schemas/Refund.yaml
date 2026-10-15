@@ -1,0 +1,48 @@
+type: object
+required:
+- id
+- payment_id
+- amount
+- currency
+- reason
+- source
+- status
+- created_at
+- updated_at
+properties:
+  id:
+    type: string
+  payment_id:
+    type: string
+  amount:
+    type: number
+  currency:
+    type: string
+  reason:
+    $ref: ./RefundReason.yaml
+  note:
+    type: string
+  source:
+    type: string
+  status:
+    $ref: ./RefundStatus.yaml
+  execution:
+    type: string
+  provider_refund_id:
+    type: string
+  manual_reference:
+    type: string
+  rejection_reason:
+    type: string
+  failure_message:
+    type: string
+  reviewed_at:
+    type: string
+  completed_at:
+    type: string
+  created_at:
+    type: string
+  updated_at:
+    type: string
+  requested_by_app_id:
+    type: string

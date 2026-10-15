@@ -1,0 +1,11 @@
+type: object
+required: []
+properties:
+  page:
+    type: integer
+  per_page:
+    type: integer
+  status:
+    $ref: ./PayoutStatus.yaml
+  currency:
+    type: string

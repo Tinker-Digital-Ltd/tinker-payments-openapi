@@ -1,0 +1,61 @@
+description: Request to initiate a payment transaction
+title: InitiatePaymentRequest
+type: object
+properties:
+  amount:
+    type: number
+    format: double
+    minimum: 0.01
+    description: Payment amount (must be greater than 0)
+    example: 100.50
+  currency:
+    type: string
+    minLength: 3
+    maxLength: 3
+    description: Currency code (ISO 4217, 3-letter code)
+    example: "KES"
+  gateway:
+    type: string
+    enum:
+      - mpesa
+      - paystack
+      - stripe
+    description: Payment gateway to use
+    example: "mpesa"
+  merchantReference:
+    type: string
+    minLength: 1
+    description: Merchant's unique reference for this transaction
+    example: "ORDER-12345"
+  returnUrl:
+    type: string
+    format: uri
+    description: URL to receive payment callback/notification
+    example: "https://example.com/webhooks/payment"
+  customerEmail:
+    type: string
+    format: email
+    description: Customer email address (required for Paystack and Stripe)
+    example: "customer@example.com"
+  customerPhone:
+    type: string
+    description: Customer phone number (required for Mpesa)
+    example: "+254712345678"
+  transactionDesc:
+    type: string
+    description: Transaction description
+    example: "Payment for order #12345"
+  metadata:
+    type: object
+    additionalProperties:
+      type: string
+    description: Additional metadata as key-value pairs (keys and values cannot be empty)
+    example:
+      order_id: "12345"
+      customer_id: "67890"
+required:
+  - amount
+  - currency
+  - gateway
+  - merchantReference
+  - returnUrl

@@ -1,0 +1,67 @@
+get:
+  operationId: listRefunds
+  summary: listRefunds
+  tags:
+  - Merchant lifecycle
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  responses:
+    '200':
+      description: Read or idempotent replay
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/RefundHistory.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '400':
+      description: Invalid request or key
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '401':
+      description: Invalid/revoked credentials
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '403':
+      description: Ownership, grant, suspension or entitlement restriction
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '404':
+      description: Resource not visible to this app
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '409':
+      description: Lifecycle/fee conflict or IDEMPOTENCY_KEY_REUSED
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '503':
+      description: Infrastructure unavailable; no false acceptance
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml

@@ -1,0 +1,11 @@
+BearerAuth:
+  type: http
+  scheme: bearer
+  bearerFormat: JWT
+  description: JWT token obtained from /auth/token endpoint. Include as "Bearer {token}" in Authorization header.
+
+AppAuth:
+  type: apiKey
+  in: formData
+  name: credentials
+  description: Base64 encoded credentials in format "public_key:secret_key" for /auth/token endpoint

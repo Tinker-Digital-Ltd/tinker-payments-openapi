@@ -1,0 +1,44 @@
+BadRequestError:
+  description: Bad Request - Invalid request format or validation errors
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/ErrorResponse.yaml
+      example:
+        success: false
+        error:
+          code: VALIDATION_ERROR
+          message: Invalid request format
+UnauthorizedError:
+  description: Unauthorized - Authentication failed or invalid token
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/ErrorResponse.yaml
+      example:
+        success: false
+        error:
+          code: UNAUTHORIZED
+          message: Invalid or expired token
+NotFoundError:
+  description: Not Found - Resource not found
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/ErrorResponse.yaml
+      example:
+        success: false
+        error:
+          code: PAYMENT_NOT_FOUND
+          message: Payment not found
+InternalServerError:
+  description: Internal Server Error - Server error occurred
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/ErrorResponse.yaml
+      example:
+        success: false
+        error:
+          code: INTERNAL_ERROR
+          message: An internal server error occurred

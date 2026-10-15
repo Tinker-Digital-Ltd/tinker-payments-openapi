@@ -1,0 +1,52 @@
+type: object
+required:
+- id
+- account_id
+- payout_method_id
+- amount
+- currency
+- fee_amount
+- net_amount
+- status
+- requested_at
+- created_at
+- updated_at
+properties:
+  id:
+    type: string
+  account_id:
+    type: string
+  payout_method_id:
+    type: string
+  amount:
+    type: number
+  currency:
+    type: string
+  fee_amount:
+    type: number
+  net_amount:
+    type: number
+  status:
+    $ref: ./PayoutStatus.yaml
+  source:
+    type: string
+  requested_by_app_id:
+    type: string
+  requested_by_user_id:
+    type: string
+  rejection_reason:
+    type: string
+  requested_at:
+    type: string
+  approved_at:
+    type: string
+  processing_at:
+    type: string
+  paid_at:
+    type: string
+  rejected_at:
+    type: string
+  created_at:
+    type: string
+  updated_at:
+    type: string

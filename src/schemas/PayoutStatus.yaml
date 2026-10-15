@@ -1,0 +1,7 @@
+type: string
+enum:
+- pending_approval
+- approved
+- processing
+- paid
+- rejected

@@ -1,0 +1,20 @@
+description: Request to query payment status
+title: QueryPaymentRequest
+type: object
+properties:
+  reference:
+    type: string
+    minLength: 1
+    description: Payment reference to query
+    example: "PAY-abc123def456"
+  gateway:
+    type: string
+    enum:
+      - mpesa
+      - paystack
+      - stripe
+    description: Payment gateway used for this transaction
+    example: "mpesa"
+required:
+  - reference
+  - gateway

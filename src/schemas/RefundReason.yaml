@@ -1,0 +1,6 @@
+type: string
+enum:
+- requested_by_customer
+- duplicate
+- fraudulent
+- other

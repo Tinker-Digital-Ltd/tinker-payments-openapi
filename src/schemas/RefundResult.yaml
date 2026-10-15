@@ -1,0 +1,12 @@
+type: object
+required:
+- refund
+- payment
+- replayed
+properties:
+  refund:
+    $ref: ./Refund.yaml
+  payment:
+    $ref: ./PaymentDetail.yaml
+  replayed:
+    type: boolean

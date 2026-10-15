@@ -1,0 +1,15 @@
+type: object
+required:
+- fixed
+- percent
+- min
+- max
+properties:
+  fixed:
+    type: number
+  percent:
+    type: number
+  min:
+    type: number
+  max:
+    type: number

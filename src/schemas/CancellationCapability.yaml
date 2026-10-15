@@ -1,0 +1,12 @@
+type: object
+required:
+- supported
+- eligible
+- reason_code
+properties:
+  supported:
+    type: boolean
+  eligible:
+    type: boolean
+  reason_code:
+    type: string

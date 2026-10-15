@@ -1,0 +1,16 @@
+type: object
+required:
+- cancellations
+- capability
+- has_more
+properties:
+  cancellations:
+    type: array
+    items:
+      $ref: ./Cancellation.yaml
+  capability:
+    $ref: ./CancellationCapability.yaml
+  has_more:
+    type: boolean
+description: Newest 100 requests; has_more indicates older requests. Fetch older known
+  requests by ID.

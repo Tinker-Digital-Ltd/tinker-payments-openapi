@@ -1,0 +1,13 @@
+type: object
+required:
+- reason
+properties:
+  amount:
+    type: number
+    minimum: 0
+    exclusiveMinimum: true
+  reason:
+    $ref: ./RefundReason.yaml
+  note:
+    type: string
+    maxLength: 500

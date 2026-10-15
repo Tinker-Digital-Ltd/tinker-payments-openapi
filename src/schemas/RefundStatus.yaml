@@ -1,0 +1,8 @@
+type: string
+enum:
+- pending_review
+- processing
+- approved
+- failed
+- refunded
+- rejected

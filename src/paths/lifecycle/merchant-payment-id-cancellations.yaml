@@ -1,0 +1,198 @@
+post:
+  operationId: cancelCheckout
+  summary: cancelCheckout
+  tags:
+  - Merchant lifecycle
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  - name: Idempotency-Key
+    in: header
+    required: true
+    description: Caller supplied stable key, trimmed, 1–255 UTF-8 bytes. Same semantic
+      request returns the same resource; changed payload conflicts. Do not generate
+      a new key on a transport retry.
+    schema:
+      type: string
+      minLength: 1
+      maxLength: 255
+  responses:
+    '200':
+      description: Read or idempotent replay
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/CancellationResult.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '201':
+      description: Persisted review request, or terminal provider-confirmed cancellation
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/CancellationResult.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '202':
+      description: Persisted processing or unknown outcome; poll by ID
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/CancellationResult.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '400':
+      description: Invalid request or key
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '401':
+      description: Invalid/revoked credentials
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '403':
+      description: Ownership, grant, suspension or entitlement restriction
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '404':
+      description: Resource not visible to this app
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '409':
+      description: Lifecycle/fee conflict or IDEMPOTENCY_KEY_REUSED
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '422':
+      description: CHECKOUT_CANCELLATION_UNSUPPORTED; error.details includes persisted
+        request_id and status
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '503':
+      description: Infrastructure unavailable; no false acceptance
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/CancellationRequest.yaml
+  description: A persisted unsupported or lifecycle-rejected request keeps its 422/409
+    response on replay; error.details contains request_id and status. Only verified
+    provider evidence confirms cancellation.
+get:
+  operationId: listCancellations
+  summary: listCancellations
+  tags:
+  - Merchant lifecycle
+  parameters:
+  - name: id
+    in: path
+    required: true
+    schema:
+      type: string
+  responses:
+    '200':
+      description: Read or idempotent replay
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/CancellationHistory.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '400':
+      description: Invalid request or key
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '401':
+      description: Invalid/revoked credentials
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '403':
+      description: Ownership, grant, suspension or entitlement restriction
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '404':
+      description: Resource not visible to this app
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '409':
+      description: Lifecycle/fee conflict or IDEMPOTENCY_KEY_REUSED
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '503':
+      description: Infrastructure unavailable; no false acceptance
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml

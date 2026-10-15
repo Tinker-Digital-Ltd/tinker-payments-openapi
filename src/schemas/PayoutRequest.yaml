@@ -1,0 +1,18 @@
+type: object
+required:
+- payout_method_id
+- amount
+- currency
+- expected_fee_amount
+properties:
+  payout_method_id:
+    type: string
+  amount:
+    type: number
+    minimum: 0
+    exclusiveMinimum: true
+  currency:
+    type: string
+  expected_fee_amount:
+    type: number
+    minimum: 0

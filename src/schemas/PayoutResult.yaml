@@ -1,0 +1,9 @@
+type: object
+required:
+- withdrawal
+- replayed
+properties:
+  withdrawal:
+    $ref: ./Payout.yaml
+  replayed:
+    type: boolean

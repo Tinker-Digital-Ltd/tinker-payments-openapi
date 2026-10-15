@@ -1,0 +1,41 @@
+type: object
+required:
+- method_type
+- currency
+- amount
+- fee_amount
+- net_amount
+- fee
+- review_time
+- arrival
+- arrival_text
+- configured
+- is_estimate
+properties:
+  method_type:
+    type: string
+  currency:
+    type: string
+  amount:
+    type: number
+    nullable: true
+  fee_amount:
+    type: number
+  net_amount:
+    type: number
+    nullable: true
+  fee:
+    $ref: ./WithdrawalFeeRule.yaml
+  review_time:
+    type: string
+  arrival:
+    type: object
+    nullable: true
+    allOf:
+    - $ref: ./WithdrawalArrival.yaml
+  arrival_text:
+    type: string
+  configured:
+    type: boolean
+  is_estimate:
+    type: boolean

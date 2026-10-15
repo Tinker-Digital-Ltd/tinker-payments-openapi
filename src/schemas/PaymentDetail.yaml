@@ -1,0 +1,23 @@
+type: object
+required:
+- id
+- status
+- amount
+- currency
+properties:
+  id:
+    type: string
+  status:
+    type: string
+  amount:
+    type: number
+  currency:
+    type: string
+  refundable_amount:
+    type: number
+  refund_capability:
+    $ref: ./RefundCapability.yaml
+  refunds:
+    type: array
+    items:
+      $ref: ./Refund.yaml

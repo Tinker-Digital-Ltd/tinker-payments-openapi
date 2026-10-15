@@ -1,0 +1,9 @@
+type: object
+required:
+- cancellation
+- replayed
+properties:
+  cancellation:
+    $ref: ./Cancellation.yaml
+  replayed:
+    type: boolean

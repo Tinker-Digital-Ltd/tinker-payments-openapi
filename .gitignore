@@ -1,0 +1,22 @@
+# Generated OpenAPI file
+openapi.yaml
+
+# SDK output directories
+*-client/
+php-client/
+python-client/
+typescript-client/
+go-client/
+java-client/
+ruby-client/
+
+# IDE
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db

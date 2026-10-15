@@ -1,0 +1,11 @@
+type: object
+required:
+- payouts
+- pagination
+properties:
+  payouts:
+    type: array
+    items:
+      $ref: ./Payout.yaml
+  pagination:
+    $ref: ./Pagination.yaml
