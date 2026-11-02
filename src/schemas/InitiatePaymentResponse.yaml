@@ -28,6 +28,14 @@ properties:
     description: URL for customer to complete payment (if applicable)
     example: https://payments.gateway.com/checkout/abc123
     nullable: true
+  clientSecret:
+    type: string
+    description: Stripe PaymentIntent client secret for wallet payments. Pass only to the paying customer's browser to confirm with Stripe.js.
+    example: pi_3Abc_secret_xyz
+  publishableKey:
+    type: string
+    description: Stripe publishable key used to load Stripe.js for wallet payments.
+    example: pk_live_abc123
 required:
 - paymentReference
 - status

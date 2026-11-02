@@ -35,7 +35,7 @@ properties:
   customerEmail:
     type: string
     format: email
-    description: Customer email address (required for Paystack and Stripe)
+    description: Customer email address (required for Paystack and Stripe checkout; optional for wallet payments)
     example: "customer@example.com"
   customerPhone:
     type: string
@@ -45,6 +45,13 @@ properties:
     type: string
     description: Transaction description
     example: "Payment for order #12345"
+  paymentMethod:
+    type: string
+    enum:
+      - apple_pay
+      - google_pay
+    description: Wallet payment through Stripe. Requires gateway `stripe`; the response returns `clientSecret` and `publishableKey` instead of `authorizationUrl`.
+    example: "apple_pay"
   metadata:
     type: object
     additionalProperties:
