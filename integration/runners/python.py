@@ -76,7 +76,7 @@ try:
 except ApiError as error:
     assert (
         error.http_status == 422
-        and error.error_code == "CHECKOUT_CANCELLATION_UNSUPPORTED"
+        and error.error_code == "FEATURE_NOT_SUPPORTED"
     )
     assert (
         error.details["error"]["details"]["request_id"]
