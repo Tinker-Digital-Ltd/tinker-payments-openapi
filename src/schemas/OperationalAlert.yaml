@@ -1,0 +1,28 @@
+type: object
+required:
+- code
+- app_id
+- category
+- count
+- threshold
+- remediation_url
+properties:
+  code:
+    type: string
+    description: For example refund_outcome_unknown or stuck_webhook_events.
+  app_id:
+    type: string
+  gateway:
+    type: string
+  category:
+    type: string
+  count:
+    type: integer
+    format: int64
+  sample_size:
+    type: integer
+    format: int64
+  threshold:
+    type: string
+  remediation_url:
+    type: string

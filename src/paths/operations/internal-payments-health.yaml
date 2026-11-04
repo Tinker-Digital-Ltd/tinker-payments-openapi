@@ -1,0 +1,28 @@
+get:
+  operationId: getPaymentOperationsHealth
+  summary: getPaymentOperationsHealth
+  description: Monitoring snapshot for an external alert poller, authenticated with
+    the deployment's monitoring token. Returns 503 while any alert is active.
+  tags:
+  - Operations
+  responses:
+    '200':
+      description: No active alerts
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/OperationsHealth.yaml
+    '401':
+      description: Missing or invalid monitoring token
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '503':
+      description: Active alerts, or OPERATIONS_UNAVAILABLE
+      content:
+        application/json:
+          schema:
+            oneOf:
+            - $ref: ../../schemas/OperationsHealth.yaml
+            - $ref: ../../schemas/StructuredError.yaml

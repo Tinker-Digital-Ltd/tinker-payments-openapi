@@ -1,0 +1,25 @@
+type: object
+required:
+- gateway
+- feature
+- total
+- problems
+properties:
+  gateway:
+    type: string
+    description: Registered provider id.
+  feature:
+    type: string
+    enum:
+    - initiation
+    - webhook
+    - refund
+    description: webhook rows are admin-only.
+  total:
+    type: integer
+    format: int64
+    description: Events in the last 24 hours.
+  problems:
+    type: integer
+    format: int64
+    description: Failed attempts, events in retry, or refunds with an unknown outcome.

@@ -56,6 +56,8 @@ paths:
     $ref: ./paths/subscriptions/merchant-subscriptions-plans.yaml
   /merchant/subscriptions/plans/{id}:
     $ref: ./paths/subscriptions/merchant-subscriptions-plans-id.yaml
+  /internal/payments/health:
+    $ref: ./paths/operations/internal-payments-health.yaml
 components:
   securitySchemes:
     BearerAuth:
@@ -104,6 +106,12 @@ components:
       $ref: ./schemas/RefundResult.yaml
     ProviderCapability:
       $ref: ./schemas/ProviderCapability.yaml
+    OperationsHealth:
+      $ref: ./schemas/OperationsHealth.yaml
+    OperationalAlert:
+      $ref: ./schemas/OperationalAlert.yaml
+    ProviderMetric:
+      $ref: ./schemas/ProviderMetric.yaml
     PaymentDetail:
       $ref: ./schemas/PaymentDetail.yaml
     PayoutMethod:
@@ -167,3 +175,5 @@ tags:
   description: App-scoped refunds, merchant withdrawals and unpaid checkout cancellations
 - name: Merchant subscriptions
   description: Plans, customer subscriptions and invoices of the merchant account
+- name: Operations
+  description: Monitoring snapshot for external alert pollers
