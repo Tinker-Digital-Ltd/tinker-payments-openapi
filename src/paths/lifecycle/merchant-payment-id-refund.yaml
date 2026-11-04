@@ -88,6 +88,14 @@ post:
         application/json:
           schema:
             $ref: ../../schemas/StructuredError.yaml
+    '422':
+      description: FEATURE_NOT_SUPPORTED when the payment's gateway can't refund (or
+        partially refund); error.details has gateway, feature and alternatives.
+        REFUND_NOT_SUPPORTED for a payment its provider manages
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
     '503':
       description: Infrastructure unavailable; no false acceptance
       content:

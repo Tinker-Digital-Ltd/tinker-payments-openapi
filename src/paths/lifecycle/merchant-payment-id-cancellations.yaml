@@ -108,7 +108,10 @@ post:
           schema:
             $ref: ../../schemas/StructuredError.yaml
     '422':
-      description: CHECKOUT_CANCELLATION_UNSUPPORTED; error.details includes persisted
+      description: FEATURE_NOT_SUPPORTED when the payment's gateway can't cancel a
+        checkout (everything except Stripe); nothing is stored, error.details has
+        gateway, feature and alternatives. CHECKOUT_CANCELLATION_UNSUPPORTED when
+        the Stripe resource can't be cancelled; error.details includes persisted
         request_id and status
       content:
         application/json:
@@ -126,7 +129,7 @@ post:
       application/json:
         schema:
           $ref: ../../schemas/CancellationRequest.yaml
-  description: A persisted unsupported or lifecycle-rejected request keeps its 422/409
+  description: A persisted unsupported-resource or lifecycle-rejected request keeps its 422/409
     response on replay; error.details contains request_id and status. Only verified
     provider evidence confirms cancellation.
 get:

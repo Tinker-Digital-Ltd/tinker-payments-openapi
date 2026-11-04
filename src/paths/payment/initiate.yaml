@@ -12,7 +12,7 @@ post:
 
     - **Stripe**: `customerEmail` is required and must be a valid email, except for wallet payments
 
-    - **Apple Pay / Google Pay**: set `paymentMethod` to `apple_pay` or `google_pay` with gateway `stripe`. The response returns `clientSecret` and `publishableKey`; open the wallet sheet with Stripe.js and confirm the PaymentIntent in the customer browser. The outcome arrives through the usual `payment.*` webhooks.
+    - **Apple Pay / Google Pay**: set `paymentMethod` to `apple_pay` or `google_pay` with gateway `stripe`, or omit the gateway. Any other gateway returns 422 `FEATURE_NOT_SUPPORTED`. The response returns `clientSecret` and `publishableKey`; open the wallet sheet with Stripe.js and confirm the PaymentIntent in the customer browser. The outcome arrives through the usual `payment.*` webhooks.
 
 
     The response includes an `authorization_url` that should be used to redirect the
@@ -70,5 +70,14 @@ post:
       $ref: ../../components/responses.yaml#/BadRequestError
     '401':
       $ref: ../../components/responses.yaml#/UnauthorizedError
+    '422':
+      description: FEATURE_NOT_SUPPORTED; the named gateway, or every gateway connected to the app when none is named,
+        can't take this request (for example apple_pay on M-Pesa). Nothing was sent to a provider and no
+        payment or Idempotency-Key was stored, so the request can be retried on another gateway.
+        error.details has gateway (omitted when none was named), feature and alternatives, the app's connected gateways that support it.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
     '500':
       $ref: ../../components/responses.yaml#/InternalServerError

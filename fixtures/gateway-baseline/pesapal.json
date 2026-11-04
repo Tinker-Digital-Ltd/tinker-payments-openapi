@@ -495,12 +495,19 @@
         }
       },
       "response": {
-        "status": 400,
+        "status": 422,
         "body": {
           "success": false,
           "error": {
-            "code": "VALIDATION_ERROR",
-            "message": "apple_pay and google_pay require the stripe gateway or routing"
+            "code": "FEATURE_NOT_SUPPORTED",
+            "message": "Pesapal doesn't support Apple Pay.",
+            "details": {
+              "alternatives": [
+                "stripe"
+              ],
+              "feature": "apple_pay",
+              "gateway": "pesapal"
+            }
           },
           "meta": {
             "timestamp": "<timestamp>",
@@ -901,11 +908,14 @@
         "body": {
           "success": false,
           "error": {
-            "code": "CHECKOUT_CANCELLATION_UNSUPPORTED",
-            "message": "checkout cancellation is unsupported",
+            "code": "FEATURE_NOT_SUPPORTED",
+            "message": "Pesapal doesn't support checkout cancellation.",
             "details": {
-              "request_id": "<uuid-4>",
-              "status": "rejected"
+              "alternatives": [
+                "stripe"
+              ],
+              "feature": "checkout_cancellation",
+              "gateway": "pesapal"
             }
           },
           "meta": {
@@ -988,7 +998,7 @@
       "name": "cancellation_history_before",
       "request": {
         "method": "GET",
-        "path": "/v1/merchant/payment/<uuid-5>/cancellations"
+        "path": "/v1/merchant/payment/<uuid-4>/cancellations"
       },
       "response": {
         "status": 200,
@@ -1015,7 +1025,7 @@
       "name": "cancellation_without_key",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
+        "path": "/v1/merchant/payment/<uuid-4>/cancellations",
         "body": {
           "reason": "customer left"
         }
@@ -1040,7 +1050,7 @@
       "name": "cancellation_request",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
+        "path": "/v1/merchant/payment/<uuid-4>/cancellations",
         "headers": {
           "Idempotency-Key": "cancel-1"
         },
@@ -1053,11 +1063,14 @@
         "body": {
           "success": false,
           "error": {
-            "code": "CHECKOUT_CANCELLATION_UNSUPPORTED",
-            "message": "checkout cancellation is unsupported",
+            "code": "FEATURE_NOT_SUPPORTED",
+            "message": "Pesapal doesn't support checkout cancellation.",
             "details": {
-              "request_id": "<uuid-6>",
-              "status": "rejected"
+              "alternatives": [
+                "stripe"
+              ],
+              "feature": "checkout_cancellation",
+              "gateway": "pesapal"
             }
           },
           "meta": {
@@ -1072,7 +1085,7 @@
       "name": "cancellation_replay",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
+        "path": "/v1/merchant/payment/<uuid-4>/cancellations",
         "headers": {
           "Idempotency-Key": "cancel-1"
         },
@@ -1085,11 +1098,14 @@
         "body": {
           "success": false,
           "error": {
-            "code": "CHECKOUT_CANCELLATION_UNSUPPORTED",
-            "message": "checkout cancellation is unsupported",
+            "code": "FEATURE_NOT_SUPPORTED",
+            "message": "Pesapal doesn't support checkout cancellation.",
             "details": {
-              "request_id": "<uuid-6>",
-              "status": "rejected"
+              "alternatives": [
+                "stripe"
+              ],
+              "feature": "checkout_cancellation",
+              "gateway": "pesapal"
             }
           },
           "meta": {
@@ -1104,7 +1120,7 @@
       "name": "cancellation_key_reused_with_other_reason",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
+        "path": "/v1/merchant/payment/<uuid-4>/cancellations",
         "headers": {
           "Idempotency-Key": "cancel-1"
         },
@@ -1113,12 +1129,19 @@
         }
       },
       "response": {
-        "status": 409,
+        "status": 422,
         "body": {
           "success": false,
           "error": {
-            "code": "IDEMPOTENCY_KEY_REUSED",
-            "message": "this Idempotency-Key was already used for a different refund request"
+            "code": "FEATURE_NOT_SUPPORTED",
+            "message": "Pesapal doesn't support checkout cancellation.",
+            "details": {
+              "alternatives": [
+                "stripe"
+              ],
+              "feature": "checkout_cancellation",
+              "gateway": "pesapal"
+            }
           },
           "meta": {
             "timestamp": "<timestamp>",
@@ -1132,7 +1155,7 @@
       "name": "cancellation_history_after",
       "request": {
         "method": "GET",
-        "path": "/v1/merchant/payment/<uuid-5>/cancellations"
+        "path": "/v1/merchant/payment/<uuid-4>/cancellations"
       },
       "response": {
         "status": 200,
@@ -1140,21 +1163,7 @@
           "success": true,
           "data": {
             "has_more": false,
-            "cancellations": [
-              {
-                "payment_conflict": false,
-                "id": "<uuid-6>",
-                "payment_id": "<uuid-5>",
-                "requested_by_app_id": "<uuid-7>",
-                "source": "app",
-                "reason": "customer left",
-                "status": "rejected",
-                "reason_code": "unsupported_provider",
-                "created_at": "<timestamp>",
-                "updated_at": "<timestamp>",
-                "completed_at": "<timestamp>"
-              }
-            ],
+            "cancellations": [],
             "capability": {
               "supported": false,
               "eligible": false,
@@ -1173,7 +1182,7 @@
       "name": "cancellation_get_unknown_request",
       "request": {
         "method": "GET",
-        "path": "/v1/merchant/payment/<uuid-5>/cancellations/<uuid-8>"
+        "path": "/v1/merchant/payment/<uuid-4>/cancellations/<uuid-5>"
       },
       "response": {
         "status": 404,
@@ -1195,7 +1204,7 @@
       "name": "cancellation_unknown_payment",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-8>/cancellations",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
         "headers": {
           "Idempotency-Key": "cancel-2"
         },
@@ -1259,7 +1268,7 @@
       "name": "refund_without_key",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "path": "/v1/merchant/payment/<uuid-6>/refund",
         "body": {
           "amount": 10,
           "reason": "requested_by_customer"
@@ -1290,7 +1299,7 @@
       "name": "refund_without_reason",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "path": "/v1/merchant/payment/<uuid-6>/refund",
         "headers": {
           "Idempotency-Key": "refund-0"
         },
@@ -1323,7 +1332,7 @@
       "name": "refund_invalid_reason",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "path": "/v1/merchant/payment/<uuid-6>/refund",
         "headers": {
           "Idempotency-Key": "refund-0"
         },
@@ -1357,7 +1366,7 @@
       "name": "refund_amount_above_payment",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "path": "/v1/merchant/payment/<uuid-6>/refund",
         "headers": {
           "Idempotency-Key": "refund-0"
         },
@@ -1391,7 +1400,7 @@
       "name": "refund_request",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "path": "/v1/merchant/payment/<uuid-6>/refund",
         "headers": {
           "Idempotency-Key": "refund-1"
         },
@@ -1407,8 +1416,8 @@
           "success": true,
           "data": {
             "payment": {
-              "id": "<uuid-9>",
-              "app_id": "<uuid-10>",
+              "id": "<uuid-6>",
+              "app_id": "<uuid-7>",
               "gateway": "pesapal",
               "channel": "pesapal",
               "amount": 25,
@@ -1444,9 +1453,9 @@
               },
               "refunds": [
                 {
-                  "requested_by_app_id": "<uuid-10>",
-                  "id": "<uuid-11>",
-                  "payment_id": "<uuid-9>",
+                  "requested_by_app_id": "<uuid-7>",
+                  "id": "<uuid-8>",
+                  "payment_id": "<uuid-6>",
                   "amount": 10,
                   "currency": "KES",
                   "reason": "requested_by_customer",
@@ -1460,9 +1469,9 @@
               ]
             },
             "refund": {
-              "requested_by_app_id": "<uuid-10>",
-              "id": "<uuid-11>",
-              "payment_id": "<uuid-9>",
+              "requested_by_app_id": "<uuid-7>",
+              "id": "<uuid-8>",
+              "payment_id": "<uuid-6>",
               "amount": 10,
               "currency": "KES",
               "reason": "requested_by_customer",
@@ -1487,7 +1496,7 @@
       "name": "refund_replay",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "path": "/v1/merchant/payment/<uuid-6>/refund",
         "headers": {
           "Idempotency-Key": "refund-1"
         },
@@ -1503,8 +1512,8 @@
           "success": true,
           "data": {
             "payment": {
-              "id": "<uuid-9>",
-              "app_id": "<uuid-10>",
+              "id": "<uuid-6>",
+              "app_id": "<uuid-7>",
               "gateway": "pesapal",
               "channel": "pesapal",
               "amount": 25,
@@ -1540,9 +1549,9 @@
               },
               "refunds": [
                 {
-                  "requested_by_app_id": "<uuid-10>",
-                  "id": "<uuid-11>",
-                  "payment_id": "<uuid-9>",
+                  "requested_by_app_id": "<uuid-7>",
+                  "id": "<uuid-8>",
+                  "payment_id": "<uuid-6>",
                   "amount": 10,
                   "currency": "KES",
                   "reason": "requested_by_customer",
@@ -1556,9 +1565,9 @@
               ]
             },
             "refund": {
-              "requested_by_app_id": "<uuid-10>",
-              "id": "<uuid-11>",
-              "payment_id": "<uuid-9>",
+              "requested_by_app_id": "<uuid-7>",
+              "id": "<uuid-8>",
+              "payment_id": "<uuid-6>",
               "amount": 10,
               "currency": "KES",
               "reason": "requested_by_customer",
@@ -1583,7 +1592,7 @@
       "name": "refund_key_reused_with_other_amount",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "path": "/v1/merchant/payment/<uuid-6>/refund",
         "headers": {
           "Idempotency-Key": "refund-1"
         },
@@ -1612,7 +1621,7 @@
       "name": "refund_list",
       "request": {
         "method": "GET",
-        "path": "/v1/merchant/payment/<uuid-9>/refunds"
+        "path": "/v1/merchant/payment/<uuid-6>/refunds"
       },
       "response": {
         "status": 200,
@@ -1636,9 +1645,9 @@
             },
             "refunds": [
               {
-                "requested_by_app_id": "<uuid-10>",
-                "id": "<uuid-11>",
-                "payment_id": "<uuid-9>",
+                "requested_by_app_id": "<uuid-7>",
+                "id": "<uuid-8>",
+                "payment_id": "<uuid-6>",
                 "amount": 10,
                 "currency": "KES",
                 "reason": "requested_by_customer",
@@ -1663,16 +1672,16 @@
       "name": "refund_get",
       "request": {
         "method": "GET",
-        "path": "/v1/merchant/payment/<uuid-9>/refunds/<uuid-11>"
+        "path": "/v1/merchant/payment/<uuid-6>/refunds/<uuid-8>"
       },
       "response": {
         "status": 200,
         "body": {
           "success": true,
           "data": {
-            "requested_by_app_id": "<uuid-10>",
-            "id": "<uuid-11>",
-            "payment_id": "<uuid-9>",
+            "requested_by_app_id": "<uuid-7>",
+            "id": "<uuid-8>",
+            "payment_id": "<uuid-6>",
             "amount": 10,
             "currency": "KES",
             "reason": "requested_by_customer",
@@ -1695,7 +1704,7 @@
       "name": "refund_get_unknown",
       "request": {
         "method": "GET",
-        "path": "/v1/merchant/payment/<uuid-9>/refunds/<uuid-8>"
+        "path": "/v1/merchant/payment/<uuid-6>/refunds/<uuid-5>"
       },
       "response": {
         "status": 404,
@@ -1717,7 +1726,7 @@
       "name": "refund_unknown_payment",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-8>/refund",
+        "path": "/v1/merchant/payment/<uuid-5>/refund",
         "headers": {
           "Idempotency-Key": "refund-9"
         },
@@ -1746,7 +1755,7 @@
       "name": "admin_approve_refund",
       "request": {
         "method": "POST",
-        "path": "/admin/refunds/<uuid-11>/approve",
+        "path": "/admin/refunds/<uuid-8>/approve",
         "body": {}
       },
       "response": {
@@ -1755,10 +1764,10 @@
           "success": true,
           "data": {
             "refund": {
-              "requested_by_app_id": "<uuid-10>",
-              "id": "<uuid-11>",
-              "payment_id": "<uuid-9>",
-              "app_id": "<uuid-10>",
+              "requested_by_app_id": "<uuid-7>",
+              "id": "<uuid-8>",
+              "payment_id": "<uuid-6>",
+              "app_id": "<uuid-7>",
               "amount": 10,
               "currency": "KES",
               "reason": "requested_by_customer",
@@ -1784,7 +1793,7 @@
               "email": "reviewer@example.test"
             },
             "payment": {
-              "id": "<uuid-9>",
+              "id": "<uuid-6>",
               "amount": 25,
               "currency": "KES",
               "status": "partially_refunded",
@@ -1798,9 +1807,9 @@
               "created_at": "<timestamp>"
             },
             "app": {
-              "id": "<uuid-10>",
+              "id": "<uuid-7>",
               "name": "Connector sandbox",
-              "owner_user_id": "<uuid-12>"
+              "owner_user_id": "<uuid-9>"
             },
             "execution_available": "provider",
             "wallet": {
@@ -1825,16 +1834,16 @@
       "name": "refund_get_after_approval",
       "request": {
         "method": "GET",
-        "path": "/v1/merchant/payment/<uuid-9>/refunds/<uuid-11>"
+        "path": "/v1/merchant/payment/<uuid-6>/refunds/<uuid-8>"
       },
       "response": {
         "status": 200,
         "body": {
           "success": true,
           "data": {
-            "requested_by_app_id": "<uuid-10>",
-            "id": "<uuid-11>",
-            "payment_id": "<uuid-9>",
+            "requested_by_app_id": "<uuid-7>",
+            "id": "<uuid-8>",
+            "payment_id": "<uuid-6>",
             "amount": 10,
             "currency": "KES",
             "reason": "requested_by_customer",
@@ -1860,7 +1869,7 @@
       "name": "cancellation_of_refunded_payment",
       "request": {
         "method": "POST",
-        "path": "/v1/merchant/payment/<uuid-9>/cancellations",
+        "path": "/v1/merchant/payment/<uuid-6>/cancellations",
         "headers": {
           "Idempotency-Key": "cancel-paid"
         },
@@ -1873,11 +1882,14 @@
         "body": {
           "success": false,
           "error": {
-            "code": "CHECKOUT_CANCELLATION_UNSUPPORTED",
-            "message": "checkout cancellation is unsupported",
+            "code": "FEATURE_NOT_SUPPORTED",
+            "message": "Pesapal doesn't support checkout cancellation.",
             "details": {
-              "request_id": "<uuid-13>",
-              "status": "rejected"
+              "alternatives": [
+                "stripe"
+              ],
+              "feature": "checkout_cancellation",
+              "gateway": "pesapal"
             }
           },
           "meta": {
@@ -1893,7 +1905,7 @@
       "scenario": "query_and_webhook_success",
       "name": "payment_success_1",
       "payload": {
-        "id": "evt_<uuid-14>",
+        "id": "evt_<uuid-10>",
         "data": {
           "id": "<uuid-2>",
           "amount": 25,
@@ -1902,10 +1914,10 @@
           "currency": "KES",
           "reference": "provider-reference",
           "created_at": "<timestamp>",
-          "observation_id": "<uuid-15>"
+          "observation_id": "<uuid-11>"
         },
         "meta": {
-          "app_id": "<uuid-16>",
+          "app_id": "<uuid-12>",
           "gateway": "pesapal",
           "version": "1.0"
         },
@@ -1922,7 +1934,7 @@
       "scenario": "query_and_webhook_failure",
       "name": "payment_failed_1",
       "payload": {
-        "id": "evt_<uuid-17>",
+        "id": "evt_<uuid-13>",
         "data": {
           "id": "<uuid-3>",
           "amount": 25,
@@ -1931,10 +1943,10 @@
           "currency": "KES",
           "reference": "provider-reference",
           "created_at": "<timestamp>",
-          "observation_id": "<uuid-18>"
+          "observation_id": "<uuid-14>"
         },
         "meta": {
-          "app_id": "<uuid-19>",
+          "app_id": "<uuid-15>",
           "gateway": "pesapal",
           "version": "1.0"
         },
@@ -1951,19 +1963,19 @@
       "scenario": "refund",
       "name": "payment_success_1",
       "payload": {
-        "id": "evt_<uuid-20>",
+        "id": "evt_<uuid-16>",
         "data": {
-          "id": "<uuid-9>",
+          "id": "<uuid-6>",
           "amount": 25,
           "status": "success",
           "channel": "pesapal",
           "currency": "KES",
           "reference": "provider-reference",
           "created_at": "<timestamp>",
-          "observation_id": "<uuid-21>"
+          "observation_id": "<uuid-17>"
         },
         "meta": {
-          "app_id": "<uuid-10>",
+          "app_id": "<uuid-7>",
           "gateway": "pesapal",
           "version": "1.0"
         },
@@ -1980,10 +1992,10 @@
       "scenario": "refund",
       "name": "refund_requested_1",
       "payload": {
-        "id": "evt_<uuid-22>",
+        "id": "evt_<uuid-18>",
         "data": {
           "resource": {
-            "id": "<uuid-11>",
+            "id": "<uuid-8>",
             "note": "Order cancelled",
             "amount": 10,
             "reason": "requested_by_customer",
@@ -1992,13 +2004,13 @@
             "currency": "KES",
             "execution": "provider",
             "created_at": "<timestamp>",
-            "payment_id": "<uuid-9>",
+            "payment_id": "<uuid-6>",
             "updated_at": "<timestamp>",
-            "requested_by_app_id": "<uuid-10>"
+            "requested_by_app_id": "<uuid-7>"
           }
         },
         "meta": {
-          "app_id": "<uuid-10>",
+          "app_id": "<uuid-7>",
           "version": "1.0"
         },
         "type": "refund.updated.v1",
@@ -2014,10 +2026,10 @@
       "scenario": "refund",
       "name": "refund_completed_1",
       "payload": {
-        "id": "evt_<uuid-23>",
+        "id": "evt_<uuid-19>",
         "data": {
           "resource": {
-            "id": "<uuid-11>",
+            "id": "<uuid-8>",
             "note": "Order cancelled",
             "amount": 10,
             "reason": "requested_by_customer",
@@ -2026,14 +2038,14 @@
             "currency": "KES",
             "execution": "provider",
             "created_at": "<timestamp>",
-            "payment_id": "<uuid-9>",
+            "payment_id": "<uuid-6>",
             "updated_at": "<timestamp>",
             "reviewed_at": "<timestamp>",
-            "requested_by_app_id": "<uuid-10>"
+            "requested_by_app_id": "<uuid-7>"
           }
         },
         "meta": {
-          "app_id": "<uuid-10>",
+          "app_id": "<uuid-7>",
           "version": "1.0"
         },
         "type": "refund.updated.v1",
@@ -2049,12 +2061,12 @@
       "scenario": "refund",
       "name": "refund_completed_2",
       "payload": {
-        "id": "evt_<uuid-24>",
+        "id": "evt_<uuid-20>",
         "data": {
-          "id": "<uuid-9>",
+          "id": "<uuid-6>",
           "amount": 25,
           "refund": {
-            "id": "<uuid-11>",
+            "id": "<uuid-8>",
             "amount": 10,
             "reason": "requested_by_customer",
             "status": "refunded",
@@ -2068,7 +2080,7 @@
           "refunded_amount": 10
         },
         "meta": {
-          "app_id": "<uuid-10>",
+          "app_id": "<uuid-7>",
           "gateway": "pesapal",
           "version": "1.0"
         },
@@ -2085,10 +2097,10 @@
       "scenario": "refund",
       "name": "refund_completed_3",
       "payload": {
-        "id": "evt_<uuid-25>",
+        "id": "evt_<uuid-21>",
         "data": {
           "resource": {
-            "id": "<uuid-11>",
+            "id": "<uuid-8>",
             "note": "Order cancelled",
             "amount": 10,
             "reason": "requested_by_customer",
@@ -2097,16 +2109,16 @@
             "currency": "KES",
             "execution": "provider",
             "created_at": "<timestamp>",
-            "payment_id": "<uuid-9>",
+            "payment_id": "<uuid-6>",
             "updated_at": "<timestamp>",
             "reviewed_at": "<timestamp>",
             "completed_at": "<timestamp>",
             "provider_refund_id": "CONF-BASELINE",
-            "requested_by_app_id": "<uuid-10>"
+            "requested_by_app_id": "<uuid-7>"
           }
         },
         "meta": {
-          "app_id": "<uuid-10>",
+          "app_id": "<uuid-7>",
           "version": "1.0"
         },
         "type": "refund.updated.v1",
