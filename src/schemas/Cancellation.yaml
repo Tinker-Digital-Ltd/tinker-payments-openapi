@@ -19,6 +19,7 @@ properties:
     type: string
   reason_code:
     type: string
+    description: 'Machine-readable outcome reason. `emulated_expiry`: the provider cannot withdraw the checkout, so Tinker declared it expired. The customer can still pay. Do not release goods or re-sell until the payment is terminal.'
   source:
     type: string
   requested_by_app_id:
