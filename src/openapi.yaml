@@ -1,0 +1,135 @@
+openapi: 3.0.0
+info:
+  title: Tinker Payments API
+  description: Merchant payment initiation, refunds, merchant wallet withdrawals and
+    checkout cancellation. Money is expressed in currency units. Request acceptance
+    does not confirm a financial effect. Keys are trimmed, 1–255 UTF-8 bytes, scoped
+    by operation and app; reuse the same key and payload after transport failures.
+    A changed payload returns 409 IDEMPOTENCY_KEY_REUSED. Withdrawal replay preserves
+    the original fee snapshot. App withdrawal permission defaults off. Payments are
+    owned by the exact app; payout reads are restricted to the requesting app.
+  version: 1.0.0
+  contact:
+    name: Tinker Payments Support
+    url: https://payments.tinker.co.ke/support
+servers:
+- url: https://api.tinkerpayments.com/v1
+  description: Production
+- url: https://sandbox-api.tinkerpayments.com/v1
+  description: Sandbox (confirm deployment parity before enabling writes)
+security:
+- BearerAuth: []
+paths:
+  /auth/token:
+    $ref: ./paths/auth/token.yaml
+  /merchant/payment/initiate:
+    $ref: ./paths/payment/initiate.yaml
+  /merchant/payment/query:
+    $ref: ./paths/payment/query.yaml
+  /merchant/payment/{id}/refund:
+    $ref: ./paths/lifecycle/merchant-payment-id-refund.yaml
+  /merchant/payment/{id}/refunds:
+    $ref: ./paths/lifecycle/merchant-payment-id-refunds.yaml
+  /merchant/payment/{id}/refunds/{refundId}:
+    $ref: ./paths/lifecycle/merchant-payment-id-refunds-refundId.yaml
+  /merchant/payout-methods:
+    $ref: ./paths/lifecycle/merchant-payout-methods.yaml
+  /merchant/payouts/quote:
+    $ref: ./paths/lifecycle/merchant-payouts-quote.yaml
+  /merchant/payouts:
+    $ref: ./paths/lifecycle/merchant-payouts.yaml
+  /merchant/payouts/{id}:
+    $ref: ./paths/lifecycle/merchant-payouts-id.yaml
+  /merchant/payment/{id}/cancellations:
+    $ref: ./paths/lifecycle/merchant-payment-id-cancellations.yaml
+  /merchant/payment/{id}/cancellations/{requestId}:
+    $ref: ./paths/lifecycle/merchant-payment-id-cancellations-requestId.yaml
+components:
+  securitySchemes:
+    BearerAuth:
+      $ref: ./components/securitySchemes.yaml#/BearerAuth
+  responses:
+    BadRequestError:
+      $ref: ./components/responses.yaml#/BadRequestError
+    UnauthorizedError:
+      $ref: ./components/responses.yaml#/UnauthorizedError
+    NotFoundError:
+      $ref: ./components/responses.yaml#/NotFoundError
+    InternalServerError:
+      $ref: ./components/responses.yaml#/InternalServerError
+  schemas:
+    ErrorResponse:
+      $ref: ./schemas/ErrorResponse.yaml
+    InitiatePaymentRequest:
+      $ref: ./schemas/InitiatePaymentRequest.yaml
+    InitiatePaymentResponse:
+      $ref: ./schemas/InitiatePaymentResponse.yaml
+    QueryPaymentRequest:
+      $ref: ./schemas/QueryPaymentRequest.yaml
+    QueryPaymentResponse:
+      $ref: ./schemas/QueryPaymentResponse.yaml
+    AuthenticateRequest:
+      $ref: ./schemas/AuthenticateRequest.yaml
+    AuthenticateResponse:
+      $ref: ./schemas/AuthenticateResponse.yaml
+    RefundReason:
+      $ref: ./schemas/RefundReason.yaml
+    RefundStatus:
+      $ref: ./schemas/RefundStatus.yaml
+    PayoutStatus:
+      $ref: ./schemas/PayoutStatus.yaml
+    CancellationStatus:
+      $ref: ./schemas/CancellationStatus.yaml
+    RefundRequest:
+      $ref: ./schemas/RefundRequest.yaml
+    Refund:
+      $ref: ./schemas/Refund.yaml
+    RefundCapability:
+      $ref: ./schemas/RefundCapability.yaml
+    RefundHistory:
+      $ref: ./schemas/RefundHistory.yaml
+    RefundResult:
+      $ref: ./schemas/RefundResult.yaml
+    PaymentDetail:
+      $ref: ./schemas/PaymentDetail.yaml
+    PayoutMethod:
+      $ref: ./schemas/PayoutMethod.yaml
+    WithdrawalFeeRule:
+      $ref: ./schemas/WithdrawalFeeRule.yaml
+    WithdrawalArrival:
+      $ref: ./schemas/WithdrawalArrival.yaml
+    PayoutQuote:
+      $ref: ./schemas/PayoutQuote.yaml
+    PayoutRequest:
+      $ref: ./schemas/PayoutRequest.yaml
+    Payout:
+      $ref: ./schemas/Payout.yaml
+    PayoutResult:
+      $ref: ./schemas/PayoutResult.yaml
+    Pagination:
+      $ref: ./schemas/Pagination.yaml
+    PayoutPage:
+      $ref: ./schemas/PayoutPage.yaml
+    CancellationRequest:
+      $ref: ./schemas/CancellationRequest.yaml
+    Cancellation:
+      $ref: ./schemas/Cancellation.yaml
+    CancellationCapability:
+      $ref: ./schemas/CancellationCapability.yaml
+    CancellationHistory:
+      $ref: ./schemas/CancellationHistory.yaml
+    CancellationResult:
+      $ref: ./schemas/CancellationResult.yaml
+    PayoutFilters:
+      $ref: ./schemas/PayoutFilters.yaml
+    PayoutQuoteRequest:
+      $ref: ./schemas/PayoutQuoteRequest.yaml
+    StructuredError:
+      $ref: ./schemas/StructuredError.yaml
+tags:
+- name: Authentication
+  description: Authentication endpoints for obtaining API tokens
+- name: Payments
+  description: Payment processing endpoints
+- name: Merchant lifecycle
+  description: App-scoped refunds, merchant withdrawals and unpaid checkout cancellations
