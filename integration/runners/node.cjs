@@ -35,7 +35,7 @@ const client = new TinkerPayments('public', 'secret', { baseUrl: f.url });
   assert.equal((await tx.getCancellation(f.unpaid_payment_id, cancellation.cancellation.id)).status, 'cancelled');
   await assert.rejects(tx.cancelCheckout(f.unsupported_payment_id, { reason: 'Customer left checkout' }, 'unsupported'), e => {
     assert.ok(e instanceof errors.ApiError); assert.equal(e.httpStatus, 422);
-    assert.equal(e.errorCode, 'CHECKOUT_CANCELLATION_UNSUPPORTED');
+    assert.equal(e.errorCode, 'FEATURE_NOT_SUPPORTED');
     assert.ok(e.details.error.details.request_id); assert.equal(e.details.error.details.status, 'rejected'); return true;
   });
   assert.equal((await tx.cancelCheckout(f.unknown_payment_id, { reason: 'Customer left checkout' }, 'unknown')).cancellation.status, 'outcome_unknown');
