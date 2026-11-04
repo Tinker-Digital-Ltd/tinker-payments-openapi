@@ -7,12 +7,45 @@ required:
 properties:
   id:
     type: string
+  app_id:
+    type: string
+  gateway:
+    type: string
+  channel:
+    type: string
   status:
     type: string
   amount:
     type: number
+  refunded_amount:
+    type: number
   currency:
     type: string
+  payment_reference:
+    type: string
+  merchant_reference:
+    type: string
+  customer_email:
+    type: string
+  customer_phone:
+    type: string
+  return_url:
+    type: string
+  metadata:
+    type: object
+    additionalProperties: true
+  environment:
+    type: string
+  paid_at:
+    type: string
+    format: date-time
+    nullable: true
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time
   refundable_amount:
     type: number
   refund_capability:

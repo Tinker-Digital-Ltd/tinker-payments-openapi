@@ -35,7 +35,7 @@ properties:
   customerEmail:
     type: string
     format: email
-    description: Customer email address (required for Paystack and Stripe checkout; optional for wallet payments)
+    description: Customer email address. Validated on every gateway when sent; required for Paystack and Stripe checkout, optional otherwise
     example: "customer@example.com"
   customerPhone:
     type: string
