@@ -59,7 +59,7 @@ public final class JavaLifecycleRunner {
             client.transactions().cancelCheckout(fixture.path("unsupported_payment_id").asText(), new CancellationRequest("Customer left checkout"), "unsupported");
             throw new AssertionError("unsupported cancellation was accepted");
         } catch (ApiException error) {
-            require(error.getHttpStatus() == 422 && "CHECKOUT_CANCELLATION_UNSUPPORTED".equals(error.getErrorCode()), "unsupported error lost status/code");
+            require(error.getHttpStatus() == 422 && "FEATURE_NOT_SUPPORTED".equals(error.getErrorCode()), "unsupported error lost status/code");
             JsonNode details = mapper.valueToTree(error.getDetails());
             require(!details.at("/error/details/request_id").asText().isEmpty() && "rejected".equals(details.at("/error/details/status").asText()), "unsupported error lost recorded outcome");
         }
