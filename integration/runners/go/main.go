@@ -71,7 +71,7 @@ func main() {
 	check(must(tx.GetCancellation(f["unpaid_payment_id"], cancellation.Cancellation.ID)).Status == model.CancellationStatusCancelled)
 	_, err := tx.CancelCheckout(f["unsupported_payment_id"], cancellationBody, "unsupported")
 	var failure *apierrors.ApiException
-	check(errors.As(err, &failure) && failure.HTTPStatus == 422 && failure.ErrorCode == "CHECKOUT_CANCELLATION_UNSUPPORTED")
+	check(errors.As(err, &failure) && failure.HTTPStatus == 422 && failure.ErrorCode == "FEATURE_NOT_SUPPORTED")
 	details := failure.Details["error"].(map[string]interface{})["details"].(map[string]interface{})
 	check(details["request_id"] != "" && details["status"] == "rejected")
 	check(must(tx.CancelCheckout(f["unknown_payment_id"], cancellationBody, "unknown")).Cancellation.Status == model.CancellationStatusOutcomeUnknown)
