@@ -63,7 +63,7 @@ public final class JavaLifecycleRunner {
         } catch (ApiException error) {
             require(error.getHttpStatus() == 422 && "FEATURE_NOT_SUPPORTED".equals(error.getErrorCode()), "unsupported error lost status/code");
             JsonNode details = mapper.valueToTree(error.getDetails());
-            require("mpesa".equals(details.at("/error/details/gateway").asText()) && "checkout_cancellation".equals(details.at("/error/details/feature").asText()), "unsupported error lost gateway/feature");
+            require("paystack".equals(details.at("/error/details/gateway").asText()) && "checkout_cancellation".equals(details.at("/error/details/feature").asText()), "unsupported error lost gateway/feature");
         }
         CancellationResult unknown = client.transactions().cancelCheckout(fixture.path("unknown_payment_id").asText(), new CancellationRequest("Customer left checkout"), "unknown");
         require(unknown.cancellation.status == CancellationStatus.OUTCOME_UNKNOWN, "timeout falsely confirmed cancellation");

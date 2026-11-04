@@ -46,7 +46,7 @@ begin
   raise 'Unsupported provider accepted'
 rescue Tinker::Exception::ApiException => e
   check(e.http_status == 422 && e.error_code == 'FEATURE_NOT_SUPPORTED')
-  check(e.details['error']['details']['gateway'] == 'mpesa' && e.details['error']['details']['feature'] == 'checkout_cancellation')
+  check(e.details['error']['details']['gateway'] == 'paystack' && e.details['error']['details']['feature'] == 'checkout_cancellation')
 end
 check(tx.cancel_checkout(f.fetch('unknown_payment_id'), body, 'unknown').cancellation.status == 'outcome_unknown')
 futurepay = tx.capabilities['providers'].find { |p| p['gateway'] == 'futurepay' }

@@ -79,7 +79,7 @@ except ApiError as error:
         and error.error_code == "FEATURE_NOT_SUPPORTED"
     )
     assert (
-        error.details["error"]["details"]["gateway"] == "mpesa"
+        error.details["error"]["details"]["gateway"] == "paystack"
         and error.details["error"]["details"]["feature"] == "checkout_cancellation"
     )
 else:

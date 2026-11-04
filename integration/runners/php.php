@@ -42,7 +42,7 @@ check('cancelled' === $cancellation->cancellation->getStatus());
 check($tx->cancellations($f['unpaid_payment_id'])['cancellations'][0]['id'] === $cancellation->cancellation->getId());
 check('cancelled' === $tx->getCancellation($f['unpaid_payment_id'], $cancellation->cancellation->getId())->getStatus());
 try { $tx->cancelCheckout($f['unsupported_payment_id'], $body, 'unsupported'); throw new RuntimeException('Unsupported provider accepted'); }
-catch (ApiException $error) { check(422 === $error->httpStatus && 'FEATURE_NOT_SUPPORTED' === $error->errorCode); check('mpesa' === $error->details['gateway'] && 'checkout_cancellation' === $error->details['feature']); }
+catch (ApiException $error) { check(422 === $error->httpStatus && 'FEATURE_NOT_SUPPORTED' === $error->errorCode); check('paystack' === $error->details['gateway'] && 'checkout_cancellation' === $error->details['feature']); }
 check('outcome_unknown' === $tx->cancelCheckout($f['unknown_payment_id'], $body, 'unknown')->cancellation->getStatus());
 $futurepay = array_values(array_filter($tx->capabilities()['providers'], fn ($p) => 'futurepay' === $p['gateway']))[0] ?? [];
 check('native' === ($futurepay["capabilities"]["pay_checkout"] ?? null) && 'unavailable' === ($futurepay['capabilities']['checkout_cancellation'] ?? null));

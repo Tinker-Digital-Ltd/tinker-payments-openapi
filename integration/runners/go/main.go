@@ -75,7 +75,7 @@ func main() {
 	var failure *apierrors.ApiException
 	check(errors.As(err, &failure) && failure.HTTPStatus == 422 && failure.ErrorCode == "FEATURE_NOT_SUPPORTED")
 	details := failure.Details["error"].(map[string]interface{})["details"].(map[string]interface{})
-	check(details["gateway"] == "mpesa" && details["feature"] == "checkout_cancellation")
+	check(details["gateway"] == "paystack" && details["feature"] == "checkout_cancellation")
 	check(must(tx.CancelCheckout(f["unknown_payment_id"], cancellationBody, "unknown")).Cancellation.Status == model.CancellationStatusOutcomeUnknown)
 	found = false
 	for _, provider := range must(tx.Capabilities("", "")) {

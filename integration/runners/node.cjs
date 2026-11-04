@@ -36,7 +36,7 @@ const client = new TinkerPayments('public', 'secret', { baseUrl: f.url });
   await assert.rejects(tx.cancelCheckout(f.unsupported_payment_id, { reason: 'Customer left checkout' }, 'unsupported'), e => {
     assert.ok(e instanceof errors.ApiError); assert.equal(e.httpStatus, 422);
     assert.equal(e.errorCode, 'FEATURE_NOT_SUPPORTED');
-    assert.equal(e.details.error.details.gateway, "mpesa"); assert.equal(e.details.error.details.feature, "checkout_cancellation"); return true;
+    assert.equal(e.details.error.details.gateway, "paystack"); assert.equal(e.details.error.details.feature, "checkout_cancellation"); return true;
   });
   assert.equal((await tx.cancelCheckout(f.unknown_payment_id, { reason: 'Customer left checkout' }, 'unknown')).cancellation.status, 'outcome_unknown');
   const futurepay = (await tx.capabilities()).providers.find(p => p.gateway === 'futurepay');

@@ -60,7 +60,7 @@ fun main() {
     } catch (error: ApiException) {
         check(error.httpStatus == 422 && error.errorCode == "FEATURE_NOT_SUPPORTED")
         val details = mapper.valueToTree<com.fasterxml.jackson.databind.JsonNode>(error.details)
-        check(details.at("/error/details/gateway").asText() == "mpesa")
+        check(details.at("/error/details/gateway").asText() == "paystack")
         check(details.at("/error/details/feature").asText() == "checkout_cancellation")
     }
     val unknown = client.transactions().cancelCheckout(fixture.path("unknown_payment_id").asText(), CancellationRequest("Customer left checkout"), "unknown")
