@@ -1,0 +1,70 @@
+get:
+  operationId: listPaymentCapabilities
+  summary: listPaymentCapabilities
+  description: Providers connected to this app and available on the platform, with
+    what each supports. Never includes credentials or other apps' data.
+  tags:
+  - Merchant lifecycle
+  parameters:
+  - name: currency
+    in: query
+    required: false
+    description: Keep providers the app may charge in this currency.
+    schema:
+      type: string
+      pattern: ^[A-Za-z]{3}$
+  - name: country
+    in: query
+    required: false
+    description: Keep providers that serve this country.
+    schema:
+      type: string
+      pattern: ^[A-Za-z]{2}$
+  responses:
+    '200':
+      description: Capabilities of this app's providers
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                type: object
+                required:
+                - providers
+                properties:
+                  providers:
+                    type: array
+                    items:
+                      $ref: ../../schemas/ProviderCapability.yaml
+    '400':
+      description: Invalid currency or country
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '401':
+      description: Invalid/revoked credentials
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '429':
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '503':
+      description: Infrastructure unavailable
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml

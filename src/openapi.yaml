@@ -26,6 +26,8 @@ paths:
     $ref: ./paths/payment/initiate.yaml
   /merchant/payment/query:
     $ref: ./paths/payment/query.yaml
+  /merchant/payment/capabilities:
+    $ref: ./paths/lifecycle/merchant-payment-capabilities.yaml
   /merchant/payment/{id}/refund:
     $ref: ./paths/lifecycle/merchant-payment-id-refund.yaml
   /merchant/payment/{id}/refunds:
@@ -90,6 +92,8 @@ components:
       $ref: ./schemas/RefundHistory.yaml
     RefundResult:
       $ref: ./schemas/RefundResult.yaml
+    ProviderCapability:
+      $ref: ./schemas/ProviderCapability.yaml
     PaymentDetail:
       $ref: ./schemas/PaymentDetail.yaml
     PayoutMethod:

@@ -1,0 +1,37 @@
+type: object
+required:
+- gateway
+- name
+- methods
+- currencies
+- countries
+- capabilities
+properties:
+  gateway:
+    type: string
+  name:
+    type: string
+  methods:
+    type: array
+    items:
+      type: string
+  currencies:
+    type: array
+    description: Empty means no provider restriction.
+    items:
+      type: string
+  countries:
+    type: array
+    description: Empty means no provider restriction.
+    items:
+      type: string
+  capabilities:
+    type: object
+    description: Feature id to mode. Unavailable features are included.
+    additionalProperties:
+      type: string
+      enum:
+      - native
+      - emulated
+      - manual
+      - unavailable
