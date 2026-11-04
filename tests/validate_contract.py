@@ -38,7 +38,7 @@ def validate(value, definition):
     jsonschema.Draft4Validator(root).validate(value)
 
 
-for row in fixture["cases"]:
+for row in fixture["cases"] + fixture["gateway"]["cases"]:
     url = urlsplit("/" + row["path"])
     matches = [
         (path, item)
@@ -106,7 +106,7 @@ for name, payload in [
         raise AssertionError("Accepted malformed " + name)
 
 print(
-    f"Validated {len(fixture['cases'])} operations and {len(fixture['errors'])} structured errors"
+    f"Validated {len(fixture['cases']) + len(fixture['gateway']['cases'])} operations and {len(fixture['errors'])} structured errors"
 )
 
 
