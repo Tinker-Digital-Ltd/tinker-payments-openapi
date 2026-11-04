@@ -56,7 +56,7 @@ fun main() {
         client.transactions().cancelCheckout(fixture.path("unsupported_payment_id").asText(), CancellationRequest("Customer left checkout"), "unsupported")
         error("Unsupported cancellation was accepted")
     } catch (error: ApiException) {
-        check(error.httpStatus == 422 && error.errorCode == "CHECKOUT_CANCELLATION_UNSUPPORTED")
+        check(error.httpStatus == 422 && error.errorCode == "FEATURE_NOT_SUPPORTED")
         val details = mapper.valueToTree<com.fasterxml.jackson.databind.JsonNode>(error.details)
         check(details.at("/error/details/request_id").asText().isNotEmpty())
         check(details.at("/error/details/status").asText() == "rejected")
