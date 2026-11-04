@@ -51,7 +51,7 @@ properties:
     example: "2024-01-15T10:25:00Z"
   channel:
     type: string
-    description: Payment channel/method used
+    description: Tinker payment method, one of card, mobile_money, bank, apple_pay or google_pay. Payments made before the vocabulary was fixed may hold the provider's own value.
     example: "mobile_money"
 required:
   - id

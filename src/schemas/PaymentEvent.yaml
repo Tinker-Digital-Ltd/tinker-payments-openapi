@@ -48,6 +48,7 @@ properties:
         type: string
       channel:
         type: string
+        description: Tinker payment method, one of card, mobile_money, bank, apple_pay or google_pay. Payments made before the vocabulary was fixed may hold the provider's own value.
       created_at:
         type: string
         format: date-time
