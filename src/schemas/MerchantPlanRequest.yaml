@@ -1,0 +1,26 @@
+type: object
+required:
+- name
+- amount
+- currency
+- intervals
+properties:
+  name: &id001
+    type: string
+  description: *id001
+  amount:
+    type: number
+  currency: *id001
+  intervals:
+    type: array
+    minItems: 1
+    items:
+      type: string
+    description: Billing periods, e.g. monthly, annual. Unknown values are dropped; at least one must
+      be valid.
+  is_active:
+    type: boolean
+    description: Defaults to true on create, keeps the current value on update
+  features_json:
+    type: object
+    additionalProperties: true

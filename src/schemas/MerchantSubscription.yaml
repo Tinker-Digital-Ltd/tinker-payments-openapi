@@ -1,0 +1,45 @@
+type: object
+required:
+- id
+- account_id
+- plan_id
+- status
+- quantity
+- unit_amount_minor
+- provider_managed
+- cancel_at_period_end
+- created_at
+- updated_at
+properties:
+  id: &id001
+    type: string
+  account_id: *id001
+  plan_id: *id001
+  parent_subscription_id: *id001
+  status:
+    $ref: ./MerchantSubscriptionStatus.yaml
+  quantity:
+    type: integer
+  unit_amount_minor:
+    type: integer
+  provider_managed:
+    type: boolean
+  cancel_at_period_end:
+    type: boolean
+  current_period_start: &id002
+    type: string
+    format: date-time
+  current_period_end: *id002
+  next_renewal_date: *id002
+  cancelled_at: *id002
+  gateway_used: *id001
+  payment_method_id: *id001
+  gateway_subscription_id: *id001
+  gateway_invoice_id: *id001
+  reference: *id001
+  managed_synced_at: *id002
+  metadata:
+    type: object
+    additionalProperties: true
+  created_at: *id002
+  updated_at: *id002

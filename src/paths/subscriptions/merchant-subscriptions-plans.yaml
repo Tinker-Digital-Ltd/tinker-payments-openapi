@@ -1,0 +1,89 @@
+get:
+  operationId: listMerchantPlans
+  summary: listMerchantPlans
+  tags: &id001
+  - Merchant subscriptions
+  responses:
+    '200':
+      description: Plans
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                type: array
+                items:
+                  $ref: ../../schemas/MerchantPlan.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '401': &id002
+      description: Invalid or revoked credentials
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '403': &id003
+      description: FORBIDDEN, or the key lacks billing manage permission on a write
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '500':
+      description: Internal error
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+post:
+  operationId: createMerchantPlan
+  summary: createMerchantPlan
+  tags: *id001
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/MerchantPlanRequest.yaml
+  responses:
+    '201':
+      description: Plan created
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/MerchantPlan.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '400':
+      description: VALIDATION_ERROR or INVALID_INTERVAL
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '401': *id002
+    '403': *id003
+    '500':
+      description: Internal error
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml

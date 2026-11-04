@@ -46,6 +46,16 @@ paths:
     $ref: ./paths/lifecycle/merchant-payment-id-cancellations.yaml
   /merchant/payment/{id}/cancellations/{requestId}:
     $ref: ./paths/lifecycle/merchant-payment-id-cancellations-requestId.yaml
+  /merchant/subscriptions:
+    $ref: ./paths/subscriptions/merchant-subscriptions.yaml
+  /merchant/subscriptions/invoices:
+    $ref: ./paths/subscriptions/merchant-subscriptions-invoices.yaml
+  /merchant/subscriptions/{id}/cancel:
+    $ref: ./paths/subscriptions/merchant-subscriptions-id-cancel.yaml
+  /merchant/subscriptions/plans:
+    $ref: ./paths/subscriptions/merchant-subscriptions-plans.yaml
+  /merchant/subscriptions/plans/{id}:
+    $ref: ./paths/subscriptions/merchant-subscriptions-plans-id.yaml
 components:
   securitySchemes:
     BearerAuth:
@@ -132,6 +142,22 @@ components:
       $ref: ./schemas/StructuredError.yaml
     PaymentEvent:
       $ref: ./schemas/PaymentEvent.yaml
+    MerchantPlanRequest:
+      $ref: ./schemas/MerchantPlanRequest.yaml
+    MerchantPlan:
+      $ref: ./schemas/MerchantPlan.yaml
+    MerchantSubscriptionRequest:
+      $ref: ./schemas/MerchantSubscriptionRequest.yaml
+    MerchantSubscriptionCreated:
+      $ref: ./schemas/MerchantSubscriptionCreated.yaml
+    MerchantSubscriptionStatus:
+      $ref: ./schemas/MerchantSubscriptionStatus.yaml
+    MerchantSubscription:
+      $ref: ./schemas/MerchantSubscription.yaml
+    MerchantInvoice:
+      $ref: ./schemas/MerchantInvoice.yaml
+    MerchantInvoicePage:
+      $ref: ./schemas/MerchantInvoicePage.yaml
 tags:
 - name: Authentication
   description: Authentication endpoints for obtaining API tokens
@@ -139,3 +165,5 @@ tags:
   description: Payment processing endpoints
 - name: Merchant lifecycle
   description: App-scoped refunds, merchant withdrawals and unpaid checkout cancellations
+- name: Merchant subscriptions
+  description: Plans, customer subscriptions and invoices of the merchant account

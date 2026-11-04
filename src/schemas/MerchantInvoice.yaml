@@ -1,0 +1,48 @@
+type: object
+required:
+- id
+- account_id
+- subscription_id
+- invoice_number
+- amount
+- currency
+- status
+- due_date
+- app_id
+- customer_reference
+- plan_name
+- created_at
+- updated_at
+properties:
+  id: &id001
+    type: string
+  account_id: *id001
+  subscription_id: *id001
+  invoice_number: *id001
+  amount:
+    type: number
+  currency: *id001
+  status:
+    type: string
+    enum:
+    - draft
+    - pending
+    - paid
+    - failed
+    - cancelled
+  due_date: &id002
+    type: string
+    format: date-time
+  paid_at: *id002
+  gateway_used: *id001
+  gateway_invoice_id: *id001
+  metadata:
+    type: object
+    additionalProperties: true
+  app_id: *id001
+  customer_reference:
+    type: string
+    description: external_customer_id, or the customer account id when none
+  plan_name: *id001
+  created_at: *id002
+  updated_at: *id002

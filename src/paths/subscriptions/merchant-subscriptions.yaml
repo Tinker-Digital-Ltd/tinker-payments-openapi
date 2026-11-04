@@ -1,0 +1,134 @@
+get:
+  operationId: listMerchantSubscriptions
+  summary: listMerchantSubscriptions
+  tags: &id001
+  - Merchant subscriptions
+  description: Customer subscriptions on the merchant's plans.
+  parameters:
+  - name: plan_id
+    in: query
+    schema:
+      type: string
+      format: uuid
+  - name: external_customer_id
+    in: query
+    schema:
+      type: string
+  responses:
+    '200':
+      description: Subscriptions
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                type: array
+                items:
+                  $ref: ../../schemas/MerchantSubscription.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '401': &id002
+      description: Invalid or revoked credentials
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '403': &id003
+      description: FORBIDDEN, or the key lacks billing manage permission on a write
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '500':
+      description: Internal error
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+post:
+  operationId: createMerchantSubscription
+  summary: createMerchantSubscription
+  tags: *id001
+  description: Subscribes a customer to a plan through the named gateway. Gateways without subscription
+    support are refused before any plan or customer is created.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/MerchantSubscriptionRequest.yaml
+  responses:
+    '200':
+      description: 'Customer must authorise first: redirect to authorization_url'
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/MerchantSubscriptionCreated.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '201':
+      description: Subscription created
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/MerchantSubscriptionCreated.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '400':
+      description: VALIDATION_ERROR, APP_REQUIRED, MANAGED_CHECKOUT_REQUIRED or WORKFLOW_ERROR
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '401': *id002
+    '403': *id003
+    '404':
+      description: PLAN_NOT_FOUND
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '422':
+      description: FEATURE_NOT_SUPPORTED when the gateway does not support subscriptions; error.details
+        has gateway, feature and alternatives
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '500':
+      description: Internal error
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml

@@ -1,0 +1,31 @@
+type: object
+required:
+- id
+- name
+- amount
+- currency
+- interval
+- billing_intervals
+- is_active
+- created_at
+- updated_at
+properties:
+  id: &id001
+    type: string
+  owner_account_id: *id001
+  name: *id001
+  description: *id001
+  amount: &id002
+    type: number
+  currency: *id001
+  interval: *id001
+  billing_intervals:
+    type: array
+    items: *id001
+  annual_discount_percent: *id002
+  is_active:
+    type: boolean
+  created_at: &id003
+    type: string
+    format: date-time
+  updated_at: *id003

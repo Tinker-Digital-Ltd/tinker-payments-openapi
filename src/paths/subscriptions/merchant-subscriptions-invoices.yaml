@@ -1,0 +1,69 @@
+get:
+  operationId: listMerchantSubscriptionInvoices
+  summary: listMerchantSubscriptionInvoices
+  tags:
+  - Merchant subscriptions
+  parameters:
+  - name: subscription_id
+    in: query
+    schema:
+      type: string
+      format: uuid
+  - name: page
+    in: query
+    schema:
+      type: integer
+      minimum: 1
+      maximum: 1000000
+      default: 1
+  - name: page_size
+    in: query
+    schema:
+      type: integer
+      minimum: 1
+      maximum: 100
+      default: 25
+  responses:
+    '200':
+      description: Invoices, newest first
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+            - success
+            - data
+            properties:
+              success:
+                type: boolean
+                enum:
+                - true
+              data:
+                $ref: ../../schemas/MerchantInvoicePage.yaml
+              meta:
+                type: object
+                additionalProperties: true
+    '400':
+      description: INVALID_PAGE
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '401':
+      description: Invalid or revoked credentials
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '403':
+      description: FORBIDDEN, or the key lacks billing manage permission on a write
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
+    '503':
+      description: UNAVAILABLE
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml

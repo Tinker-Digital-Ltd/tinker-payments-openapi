@@ -1,0 +1,17 @@
+type: object
+required:
+- subscription_id
+- customer_account_id
+- external_customer_id
+- message
+properties:
+  subscription_id: &id001
+    type: string
+  customer_account_id: *id001
+  external_customer_id: *id001
+  message: *id001
+  status:
+    $ref: ./MerchantSubscriptionStatus.yaml
+  authorization_url:
+    type: string
+    description: Present when the customer must authorise first; status is then absent
