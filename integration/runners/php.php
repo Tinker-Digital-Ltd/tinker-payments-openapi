@@ -40,6 +40,6 @@ check('cancelled' === $cancellation->cancellation->getStatus());
 check($tx->cancellations($f['unpaid_payment_id'])['cancellations'][0]['id'] === $cancellation->cancellation->getId());
 check('cancelled' === $tx->getCancellation($f['unpaid_payment_id'], $cancellation->cancellation->getId())->getStatus());
 try { $tx->cancelCheckout($f['unsupported_payment_id'], $body, 'unsupported'); throw new RuntimeException('Unsupported provider accepted'); }
-catch (ApiException $error) { check(422 === $error->httpStatus && 'CHECKOUT_CANCELLATION_UNSUPPORTED' === $error->errorCode); check(!empty($error->details['request_id']) && 'rejected' === $error->details['status']); }
+catch (ApiException $error) { check(422 === $error->httpStatus && 'FEATURE_NOT_SUPPORTED' === $error->errorCode); check(!empty($error->details['request_id']) && 'rejected' === $error->details['status']); }
 check('outcome_unknown' === $tx->cancelCheckout($f['unknown_payment_id'], $body, 'unknown')->cancellation->getStatus());
 echo json_encode(['refund_id' => $refund->refund->getId(), 'payout_id' => $payout->withdrawal->getId(), 'rejected_payout_id' => $reject->withdrawal->getId()], JSON_THROW_ON_ERROR)."\n";
