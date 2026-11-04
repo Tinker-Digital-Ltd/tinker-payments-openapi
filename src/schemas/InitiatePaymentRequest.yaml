@@ -16,11 +16,7 @@ properties:
     example: "KES"
   gateway:
     type: string
-    enum:
-      - mpesa
-      - paystack
-      - stripe
-    description: Payment gateway to use
+    description: Gateway id from GET /merchant/payment/capabilities, for example mpesa, paystack, stripe or pesapal. Omit it, or send auto, to let routing pick a connected gateway. New gateways need no spec change.
     example: "mpesa"
   merchantReference:
     type: string
@@ -30,7 +26,7 @@ properties:
   returnUrl:
     type: string
     format: uri
-    description: URL to receive payment callback/notification
+    description: URL the customer returns to after paying. HTTPS only in production. Payment results arrive on the app webhook, not here.
     example: "https://example.com/webhooks/payment"
   customerEmail:
     type: string
@@ -39,7 +35,7 @@ properties:
     example: "customer@example.com"
   customerPhone:
     type: string
-    description: Customer phone number (required for Mpesa)
+    description: Customer phone number. Required for gateways that collect by phone approval, such as M-Pesa
     example: "+254712345678"
   transactionDesc:
     type: string
@@ -50,7 +46,7 @@ properties:
     enum:
       - apple_pay
       - google_pay
-    description: Wallet payment through Stripe. Requires gateway `stripe`; the response returns `clientSecret` and `publishableKey` instead of `authorizationUrl`.
+    description: Wallet payment. A gateway that does not support it returns 422 `FEATURE_NOT_SUPPORTED`; a supporting one returns `clientSecret` and `publishableKey` instead of `authorizationUrl`.
     example: "apple_pay"
   metadata:
     type: object
@@ -63,6 +59,5 @@ properties:
 required:
   - amount
   - currency
-  - gateway
   - merchantReference
   - returnUrl

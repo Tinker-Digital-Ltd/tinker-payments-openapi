@@ -8,7 +8,7 @@ properties:
     example: PAY-abc123def456
   status:
     type: string
-    description: Current payment status
+    description: Current payment status. `success` and `completed` are legacy aliases for a collected payment; both stay valid, so accept either.
     example: pending
     enum:
     - pending

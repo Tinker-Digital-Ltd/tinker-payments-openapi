@@ -9,11 +9,7 @@ properties:
     example: "PAY-abc123def456"
   gateway:
     type: string
-    enum:
-      - mpesa
-      - paystack
-      - stripe
-    description: Payment gateway used for this transaction
+    description: Gateway id the payment was made on, as returned by GET /merchant/payment/capabilities
     example: "mpesa"
 required:
   - reference

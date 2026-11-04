@@ -6,13 +6,15 @@ post:
 
     **Gateway-specific requirements:**
 
-    - **Mpesa**: `customerPhone` is required
+    - **M-Pesa**: `customerPhone` is required
 
     - **Paystack**: `customerEmail` is required and must be a valid email
 
     - **Stripe**: `customerEmail` is required and must be a valid email, except for wallet payments
 
-    - **Apple Pay / Google Pay**: set `paymentMethod` to `apple_pay` or `google_pay` with gateway `stripe`, or omit the gateway. Any other gateway returns 422 `FEATURE_NOT_SUPPORTED`. The response returns `clientSecret` and `publishableKey`; open the wallet sheet with Stripe.js and confirm the PaymentIntent in the customer browser. The outcome arrives through the usual `payment.*` webhooks.
+    - Any sent `customerEmail` must be a valid email on every gateway.
+
+    - **Apple Pay / Google Pay**: set `paymentMethod` to `apple_pay` or `google_pay` with a gateway that supports it (Stripe), or omit the gateway. Any other gateway returns 422 `FEATURE_NOT_SUPPORTED`. The response returns `clientSecret` and `publishableKey`; open the wallet sheet with Stripe.js and confirm the PaymentIntent in the customer browser. The outcome arrives through the usual `payment.*` webhooks.
 
 
     The response includes an `authorization_url` that should be used to redirect the
@@ -25,6 +27,13 @@ post:
   - Payments
   security:
   - BearerAuth: []
+  parameters:
+  - name: Idempotency-Key
+    in: header
+    required: false
+    description: Reuse the same key and payload after a transport failure to get the original result. A changed payload returns 409 IDEMPOTENCY_PAYLOAD_MISMATCH.
+    schema:
+      type: string
   requestBody:
     required: true
     content:
@@ -43,8 +52,17 @@ post:
             order_id: '12345'
             customer_id: '67890'
   responses:
-    '201':
-      description: Payment initiated successfully
+    '200':
+      description: Payment initiated successfully. A replay of an Idempotency-Key sends the original body with the `Idempotency-Replayed` header.
+      headers:
+        Payment-Operation-Id:
+          description: Id of the initiation operation. Sent when an Idempotency-Key is used.
+          schema:
+            type: string
+        Idempotency-Replayed:
+          description: "true when this is a replay of an earlier request."
+          schema:
+            type: string
       content:
         application/json:
           schema:
@@ -66,10 +84,30 @@ post:
               paymentReference: PAY-abc123def456
               status: pending
               authorizationUrl: https://payments.gateway.com/checkout/abc123
+    '202':
+      description: The same Idempotency-Key is still being processed. Retry with the same key and payload after Retry-After seconds.
+      headers:
+        Retry-After:
+          schema:
+            type: string
+        Payment-Operation-Id:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: true
     '400':
       $ref: ../../components/responses.yaml#/BadRequestError
     '401':
       $ref: ../../components/responses.yaml#/UnauthorizedError
+    '409':
+      description: IDEMPOTENCY_PAYLOAD_MISMATCH; the Idempotency-Key was used with a different payload.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
     '422':
       description: FEATURE_NOT_SUPPORTED; the named gateway, or every gateway connected to the app when none is named,
         can't take this request (for example apple_pay on M-Pesa). Nothing was sent to a provider and no
@@ -81,3 +119,9 @@ post:
             $ref: ../../schemas/StructuredError.yaml
     '500':
       $ref: ../../components/responses.yaml#/InternalServerError
+    '503':
+      description: INITIATION_UNAVAILABLE; reuse the same Idempotency-Key to retry.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StructuredError.yaml
