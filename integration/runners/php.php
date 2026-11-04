@@ -5,6 +5,8 @@ use Tinker\TinkerPayments;
 use Tinker\Model\DTO\RefundRequest;
 use Tinker\Model\DTO\PayoutRequest;
 use Tinker\Model\DTO\CancellationRequest;
+use Tinker\Model\DTO\InitiatePaymentRequest;
+use Tinker\Model\DTO\QueryPaymentRequest;
 use Tinker\Exception\ApiException;
 function check(bool $ok): void { if (!$ok) { throw new RuntimeException('SDK local acceptance assertion failed'); } }
 $f = json_decode(file_get_contents(getenv('TINKER_LOCAL_FIXTURE')), true, flags: JSON_THROW_ON_ERROR);
@@ -40,6 +42,10 @@ check('cancelled' === $cancellation->cancellation->getStatus());
 check($tx->cancellations($f['unpaid_payment_id'])['cancellations'][0]['id'] === $cancellation->cancellation->getId());
 check('cancelled' === $tx->getCancellation($f['unpaid_payment_id'], $cancellation->cancellation->getId())->getStatus());
 try { $tx->cancelCheckout($f['unsupported_payment_id'], $body, 'unsupported'); throw new RuntimeException('Unsupported provider accepted'); }
-catch (ApiException $error) { check(422 === $error->httpStatus && 'FEATURE_NOT_SUPPORTED' === $error->errorCode); check(!empty($error->details['request_id']) && 'rejected' === $error->details['status']); }
+catch (ApiException $error) { check(422 === $error->httpStatus && 'FEATURE_NOT_SUPPORTED' === $error->errorCode); check('mpesa' === $error->details['gateway'] && 'checkout_cancellation' === $error->details['feature']); }
 check('outcome_unknown' === $tx->cancelCheckout($f['unknown_payment_id'], $body, 'unknown')->cancellation->getStatus());
+$futurepay = array_values(array_filter($tx->capabilities()['providers'], fn ($p) => 'futurepay' === $p['gateway']))[0] ?? [];
+check('native' === ($futurepay["capabilities"]["pay_checkout"] ?? null) && 'unavailable' === ($futurepay['capabilities']['checkout_cancellation'] ?? null));
+check('fp-1' === $tx->initiate(new InitiatePaymentRequest(100.0, 'KES', 'futurepay', 'local-futurepay', 'https://example.com/return'))->getInitiationData()->paymentReference);
+check($tx->query(new QueryPaymentRequest('fp-1', 'futurepay'))->isSuccessful());
 echo json_encode(['refund_id' => $refund->refund->getId(), 'payout_id' => $payout->withdrawal->getId(), 'rejected_payout_id' => $reject->withdrawal->getId()], JSON_THROW_ON_ERROR)."\n";

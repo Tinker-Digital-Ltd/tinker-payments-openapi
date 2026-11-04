@@ -45,8 +45,13 @@ begin
   tx.cancel_checkout(f.fetch('unsupported_payment_id'), body, 'unsupported')
   raise 'Unsupported provider accepted'
 rescue Tinker::Exception::ApiException => e
-  check(e.http_status == 422 && e.error_code == 'CHECKOUT_CANCELLATION_UNSUPPORTED')
-  check(e.details['error']['details']['request_id'] && e.details['error']['details']['status'] == 'rejected')
+  check(e.http_status == 422 && e.error_code == 'FEATURE_NOT_SUPPORTED')
+  check(e.details['error']['details']['gateway'] == 'mpesa' && e.details['error']['details']['feature'] == 'checkout_cancellation')
 end
 check(tx.cancel_checkout(f.fetch('unknown_payment_id'), body, 'unknown').cancellation.status == 'outcome_unknown')
+futurepay = tx.capabilities['providers'].find { |p| p['gateway'] == 'futurepay' }
+check(futurepay && futurepay["capabilities"]["pay_checkout"] == 'native' && futurepay['capabilities']['checkout_cancellation'] == 'unavailable')
+initiated = tx.initiate(Tinker::Model::Dto::InitiatePaymentRequestDto.new(amount: 100.0, currency: 'KES', gateway: 'futurepay', merchant_reference: 'local-futurepay', return_url: 'https://example.com/return'))
+check(initiated.initiation_data.payment_reference == 'fp-1')
+check(tx.query(Tinker::Model::Dto::QueryPaymentRequestDto.new(payment_reference: 'fp-1', gateway: 'futurepay')).successful?)
 puts JSON.generate(refund_id: refund.refund.id, payout_id: payout.withdrawal.id, rejected_payout_id: reject.withdrawal.id)

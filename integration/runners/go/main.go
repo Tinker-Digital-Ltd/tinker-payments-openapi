@@ -7,6 +7,8 @@ import (
 	tinker "github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker"
 	apierrors "github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/errors"
 	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/model"
+	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/model/dto"
+	"github.com/Tinker-Digital-Ltd/tinker-payments-go-sdk/tinker/types"
 	"net/url"
 	"os"
 )
@@ -73,8 +75,18 @@ func main() {
 	var failure *apierrors.ApiException
 	check(errors.As(err, &failure) && failure.HTTPStatus == 422 && failure.ErrorCode == "FEATURE_NOT_SUPPORTED")
 	details := failure.Details["error"].(map[string]interface{})["details"].(map[string]interface{})
-	check(details["request_id"] != "" && details["status"] == "rejected")
+	check(details["gateway"] == "mpesa" && details["feature"] == "checkout_cancellation")
 	check(must(tx.CancelCheckout(f["unknown_payment_id"], cancellationBody, "unknown")).Cancellation.Status == model.CancellationStatusOutcomeUnknown)
+	found = false
+	for _, provider := range must(tx.Capabilities("", "")) {
+		if provider.Gateway == "futurepay" && provider.Capabilities["pay_checkout"] == "native" && provider.Capabilities["checkout_cancellation"] == "unavailable" {
+			found = true
+		}
+	}
+	check(found)
+	initiated := must(tx.Initiate(&dto.InitiatePaymentRequestDto{Amount: 100, Currency: "KES", Gateway: "futurepay", MerchantReference: "local-futurepay", ReturnURL: "https://example.com/return"}))
+	check(initiated.InitiationData.PaymentReference == "fp-1")
+	check(must(tx.Query(&dto.QueryPaymentRequestDto{PaymentReference: "fp-1", Gateway: "futurepay"})).Status == types.SUCCESS)
 	output := must(json.Marshal(map[string]string{"refund_id": refund.Refund.ID, "payout_id": payout.Withdrawal.ID, "rejected_payout_id": reject.Withdrawal.ID}))
 	fmt.Println(string(output))
 }

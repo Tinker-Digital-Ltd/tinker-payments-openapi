@@ -79,8 +79,8 @@ except ApiError as error:
         and error.error_code == "FEATURE_NOT_SUPPORTED"
     )
     assert (
-        error.details["error"]["details"]["request_id"]
-        and error.details["error"]["details"]["status"] == "rejected"
+        error.details["error"]["details"]["gateway"] == "mpesa"
+        and error.details["error"]["details"]["feature"] == "checkout_cancellation"
     )
 else:
     raise AssertionError("Unsupported provider accepted")
@@ -90,6 +90,24 @@ assert (
     )["cancellation"]["status"]
     == "outcome_unknown"
 )
+futurepay = next(
+    p for p in tx.capabilities()["providers"] if p["gateway"] == "futurepay"
+)
+assert (
+    futurepay["capabilities"]["pay_checkout"] == "native"
+    and futurepay["capabilities"]["checkout_cancellation"] == "unavailable"
+)
+initiated = tx.initiate(
+    {
+        "amount": 100,
+        "currency": "KES",
+        "gateway": "futurepay",
+        "merchantReference": "local-futurepay",
+        "returnUrl": "https://example.com/return",
+    }
+)
+assert initiated.initiation_data["paymentReference"] == "fp-1"
+assert tx.query({"reference": "fp-1", "gateway": "futurepay"}).status == "success"
 print(
     json.dumps(
         {

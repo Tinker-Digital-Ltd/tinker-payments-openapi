@@ -1,5 +1,7 @@
 import co.ke.tinker.Payments
 import co.ke.tinker.exception.ApiException
+import co.ke.tinker.model.dto.InitiatePaymentRequestDto
+import co.ke.tinker.model.dto.QueryPaymentRequestDto
 import co.ke.tinker.model.lifecycle.CancellationRequest
 import co.ke.tinker.model.lifecycle.CancellationStatus
 import co.ke.tinker.model.lifecycle.PayoutQuoteRequest
@@ -58,10 +60,14 @@ fun main() {
     } catch (error: ApiException) {
         check(error.httpStatus == 422 && error.errorCode == "FEATURE_NOT_SUPPORTED")
         val details = mapper.valueToTree<com.fasterxml.jackson.databind.JsonNode>(error.details)
-        check(details.at("/error/details/request_id").asText().isNotEmpty())
-        check(details.at("/error/details/status").asText() == "rejected")
+        check(details.at("/error/details/gateway").asText() == "mpesa")
+        check(details.at("/error/details/feature").asText() == "checkout_cancellation")
     }
     val unknown = client.transactions().cancelCheckout(fixture.path("unknown_payment_id").asText(), CancellationRequest("Customer left checkout"), "unknown")
     check(unknown.cancellation.status == CancellationStatus.OUTCOME_UNKNOWN)
+    val futurepay = client.transactions().capabilities().providers.first { it.gateway == "futurepay" }
+    check(futurepay.capabilities["pay_checkout"] == "native" && futurepay.capabilities["checkout_cancellation"] == "unavailable")
+    check(client.transactions().initiate(InitiatePaymentRequestDto(100.0, "KES", "futurepay", "local-futurepay", "https://example.com/return")).initiationData?.paymentReference == "fp-1")
+    check(client.transactions().query(QueryPaymentRequestDto("fp-1", "futurepay")).isSuccessful)
     println(mapper.writeValueAsString(mapOf("refund_id" to requested.refund.id, "payout_id" to payout.withdrawal.id, "rejected_payout_id" to rejected.withdrawal.id)))
 }

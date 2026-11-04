@@ -27,5 +27,5 @@ for row in rows:
     ]["schema"]
     validate(row["response"], schema_json(response_schema))
     seen.add(operation["operationId"])
-assert len(seen) == 11, f"Not all eleven operation contracts were exercised: {seen}"
+assert len(seen) == 14, f"Not all fourteen operation contracts were exercised: {seen}"
 print(f"Validated {len(rows)} actual backend responses across {len(seen)} operations")

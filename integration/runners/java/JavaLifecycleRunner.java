@@ -1,5 +1,7 @@
 import co.ke.tinker.Payments;
 import co.ke.tinker.exception.ApiException;
+import co.ke.tinker.model.dto.InitiatePaymentRequestDto;
+import co.ke.tinker.model.dto.QueryPaymentRequestDto;
 import co.ke.tinker.model.lifecycle.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -61,10 +63,14 @@ public final class JavaLifecycleRunner {
         } catch (ApiException error) {
             require(error.getHttpStatus() == 422 && "FEATURE_NOT_SUPPORTED".equals(error.getErrorCode()), "unsupported error lost status/code");
             JsonNode details = mapper.valueToTree(error.getDetails());
-            require(!details.at("/error/details/request_id").asText().isEmpty() && "rejected".equals(details.at("/error/details/status").asText()), "unsupported error lost recorded outcome");
+            require("mpesa".equals(details.at("/error/details/gateway").asText()) && "checkout_cancellation".equals(details.at("/error/details/feature").asText()), "unsupported error lost gateway/feature");
         }
         CancellationResult unknown = client.transactions().cancelCheckout(fixture.path("unknown_payment_id").asText(), new CancellationRequest("Customer left checkout"), "unknown");
         require(unknown.cancellation.status == CancellationStatus.OUTCOME_UNKNOWN, "timeout falsely confirmed cancellation");
+        ProviderCapability futurepay = client.transactions().capabilities(null, null).providers.stream().filter(p -> "futurepay".equals(p.gateway)).findFirst().orElseThrow();
+        require("native".equals(futurepay.capabilities.get("pay_checkout")) && "unavailable".equals(futurepay.capabilities.get("checkout_cancellation")), "futurepay capabilities wrong");
+        require("fp-1".equals(client.transactions().initiate(new InitiatePaymentRequestDto(100.0, "KES", "futurepay", "local-futurepay", "https://example.com/return")).getInitiationData().getPaymentReference()), "futurepay initiate failed");
+        require(client.transactions().query(new QueryPaymentRequestDto("fp-1", "futurepay")).isSuccessful(), "futurepay query failed");
         System.out.println(mapper.writeValueAsString(Map.of("refund_id", requested.refund.id, "payout_id", payout.withdrawal.id, "rejected_payout_id", rejected.withdrawal.id)));
     }
 }
