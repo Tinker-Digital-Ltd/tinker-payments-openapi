@@ -12,9 +12,11 @@ properties:
     example: pending
     enum:
     - pending
+    - authorised
     - success
     - completed
     - succeeded
+    - captured
     - failed
     - blocked
     - refunded
