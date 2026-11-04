@@ -20,6 +20,7 @@ properties:
       - failed
       - blocked
       - refunded
+      - partially_refunded
       - cancelled
       - expired
       - abandoned

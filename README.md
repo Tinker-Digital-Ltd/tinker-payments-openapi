@@ -215,7 +215,7 @@ Refund, payout and cancellation creation require a caller-supplied `Idempotency-
 
 Cancellation targets an unpaid payment ID and exposes `requested`, `processing`, `cancelled`, `rejected` or `outcome_unknown`. Only provider-confirmed cancellation reports `cancelled`; payment completion can require a refund. History is bounded to the newest 100 records with `has_more`. Read any older known request by ID. Refund capability and cancellation capability explain availability; request acceptance never means a financial effect occurred.
 
-The implemented signed events are `refund.updated.v1`, `withdrawal.updated.v1` and `checkout.cancellation.updated.v1` (`source: payment`, `data.resource`). Verify signatures and deduplicate event IDs. The cancellation event is not a payment transaction. Continue polling resources when delivery is delayed.
+The implemented signed events are `refund.updated.v1`, `withdrawal.updated.v1` and `checkout.cancellation.updated.v1` (`source: payment`, `data.resource`). Payment events (`payment.completed`, `payment.refunded`, `payment.partially_refunded`, `payment.reversed`) use the same envelope, with the payment in `data` (`PaymentEvent`). `payment.reversed` is sent once when collected funds are taken back after success; payment `status` is then `reversed`. Verify signatures and deduplicate event IDs. The cancellation event is not a payment transaction. Continue polling resources when delivery is delayed.
 
 Run contract validation after bundling:
 

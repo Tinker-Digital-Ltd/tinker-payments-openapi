@@ -1,0 +1,61 @@
+description: Signed payment event sent to the app's webhook URL. payment.reversed means collected funds were taken back after success, for example a late bank return; refunded_amount keeps what was refunded before.
+title: PaymentEvent
+type: object
+required:
+- id
+- type
+- source
+- timestamp
+- data
+properties:
+  id:
+    type: string
+    description: Unique event ID. Deduplicate on it.
+  type:
+    type: string
+    enum:
+    - payment.created
+    - payment.completed
+    - payment.failed
+    - payment.refunded
+    - payment.partially_refunded
+    - payment.reversed
+  source:
+    type: string
+    enum:
+    - payment
+  timestamp:
+    type: string
+    format: date-time
+  data:
+    type: object
+    required:
+    - id
+    - status
+    - reference
+    - amount
+    - currency
+    properties:
+      id:
+        type: string
+      status:
+        type: string
+      reference:
+        type: string
+      amount:
+        type: number
+      currency:
+        type: string
+      channel:
+        type: string
+      created_at:
+        type: string
+        format: date-time
+      paid_at:
+        type: string
+        format: date-time
+      refunded_amount:
+        type: number
+        description: Present on payment.refunded, payment.partially_refunded and payment.reversed.
+  meta:
+    type: object

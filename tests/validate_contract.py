@@ -141,3 +141,11 @@ for name, model in [
         "Invalid Go-signed fixture"
     )
 print("Validated three Go-signed lifecycle events")
+
+reversed_event = json.loads((ROOT / "fixtures/payment-reversed-webhook.json").read_text())
+validate(reversed_event, {"$ref": "#/components/schemas/PaymentEvent"})
+assert reversed_event["type"] == "payment.reversed" and reversed_event["data"]["status"] == "reversed"
+for status in ("partially_refunded", "reversed"):
+    for model in ("InitiatePaymentResponse", "QueryPaymentResponse"):
+        assert status in spec["components"]["schemas"][model]["properties"]["status"]["enum"]
+print("Validated payment.reversed event and payment statuses")

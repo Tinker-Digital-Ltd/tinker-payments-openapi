@@ -126,6 +126,8 @@ components:
       $ref: ./schemas/PayoutQuoteRequest.yaml
     StructuredError:
       $ref: ./schemas/StructuredError.yaml
+    PaymentEvent:
+      $ref: ./schemas/PaymentEvent.yaml
 tags:
 - name: Authentication
   description: Authentication endpoints for obtaining API tokens
