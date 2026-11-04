@@ -1,0 +1,2200 @@
+{
+  "gateway": "stripe",
+  "steps": [
+    {
+      "scenario": "initiate",
+      "name": "initiate_without_idempotency_key",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "cs_baseline",
+            "status": "pending",
+            "authorizationUrl": "https://checkout.example.test/pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate",
+      "name": "initiate_with_idempotency_key",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "headers": {
+          "Idempotency-Key": "baseline-key"
+        },
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order-2",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Payment-Operation-Id": "<uuid-1>"
+        },
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "cs_baseline",
+            "status": "pending",
+            "authorizationUrl": "https://checkout.example.test/pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate",
+      "name": "initiate_replay",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "headers": {
+          "Idempotency-Key": "baseline-key"
+        },
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order-2",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Idempotency-Replayed": "true",
+          "Payment-Operation-Id": "<uuid-1>"
+        },
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "cs_baseline",
+            "status": "pending",
+            "authorizationUrl": "https://checkout.example.test/pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate",
+      "name": "initiate_key_reused_with_other_payload",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "headers": {
+          "Idempotency-Key": "baseline-key"
+        },
+        "body": {
+          "amount": 26,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order-2",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "IDEMPOTENCY_PAYLOAD_MISMATCH",
+            "message": "Idempotency-Key already used with a different request payload."
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "missing_merchant_reference",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Key: 'InitiatePaymentAPIRequest.MerchantReference' Error:Field validation for 'MerchantReference' failed on the 'required' tag"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "missing_amount",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Key: 'InitiatePaymentAPIRequest.Amount' Error:Field validation for 'Amount' failed on the 'required' tag"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "missing_return_url",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Key: 'InitiatePaymentAPIRequest.ReturnURL' Error:Field validation for 'ReturnURL' failed on the 'required' tag"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "insecure_return_url",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "http://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "returnUrl must use HTTPS"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "invalid_currency",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "XX",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "currency must be a 3-letter code: XX"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "empty_metadata_value",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": ""
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "metadata value for key 'order_id' cannot be empty"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "missing_customer_email",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "customerEmail is required for Stripe gateway"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "invalid_customer_email",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "not-an-email",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "customerEmail must be a valid email address"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "missing_customer_phone",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "cs_baseline",
+            "status": "pending",
+            "authorizationUrl": "https://checkout.example.test/pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "wallet_payment_method",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "paymentMethod": "apple_pay",
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "pi_baseline",
+            "status": "pending",
+            "authorizationUrl": null,
+            "clientSecret": "pi_baseline_secret_x",
+            "publishableKey": "pk_test_outcome"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "unknown_payment_method",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "paymentMethod": "bitcoin",
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "paymentMethod must be apple_pay or google_pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "unknown_gateway",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "unknown",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "invalid gateway: invalid payment gateway string: unknown"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "provider_rejects_request",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order-3",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "GATEWAY_REQUEST_REJECTED",
+            "message": "api error: status 422, body: {\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Invalid request.\"}}"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "initiate_errors",
+      "name": "malformed_json",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": "{\"amount\":"
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "unexpected EOF"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_success",
+      "name": "initiate",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "cs_baseline",
+            "status": "pending",
+            "authorizationUrl": "https://checkout.example.test/pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_success",
+      "name": "query_pending",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/query",
+        "body": {
+          "gateway": "stripe",
+          "reference": "cs_baseline"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "id": "<uuid-2>",
+            "status": "pending",
+            "reference": "cs_baseline",
+            "amount": 25,
+            "currency": "USD",
+            "paid_at": null,
+            "created_at": "<timestamp>",
+            "channel": "stripe"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_success",
+      "name": "query_success",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/query",
+        "body": {
+          "gateway": "stripe",
+          "reference": "cs_baseline"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "id": "<uuid-2>",
+            "status": "success",
+            "reference": "cs_baseline",
+            "amount": 25,
+            "currency": "USD",
+            "paid_at": null,
+            "created_at": "<timestamp>",
+            "channel": "stripe"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_success",
+      "name": "query_unknown_reference",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/query",
+        "body": {
+          "gateway": "stripe",
+          "reference": "no-such-reference"
+        }
+      },
+      "response": {
+        "status": 500,
+        "body": {
+          "error": {
+            "code": "INTERNAL_ERROR",
+            "details": {},
+            "message": "Failed to query payment"
+          },
+          "meta": {
+            "request_id": null
+          },
+          "success": false
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_success",
+      "name": "query_missing_gateway",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/query",
+        "body": {
+          "reference": "cs_baseline"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Key: 'Gateway' Error:Field validation for 'Gateway' failed on the 'required' tag"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_success",
+      "name": "query_unknown_gateway",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/query",
+        "body": {
+          "gateway": "unknown",
+          "reference": "cs_baseline"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "INVALID_GATEWAY",
+            "message": "Invalid gateway"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_failure",
+      "name": "initiate",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "cs_baseline",
+            "status": "pending",
+            "authorizationUrl": "https://checkout.example.test/pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_failure",
+      "name": "query_failed",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/query",
+        "body": {
+          "gateway": "stripe",
+          "reference": "cs_baseline"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "id": "<uuid-3>",
+            "status": "expired",
+            "reference": "cs_baseline",
+            "amount": 25,
+            "currency": "USD",
+            "paid_at": null,
+            "created_at": "<timestamp>",
+            "channel": "stripe"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_failure",
+      "name": "cancellation_of_failed_payment",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-3>/cancellations",
+        "headers": {
+          "Idempotency-Key": "cancel-failed"
+        },
+        "body": {
+          "reason": "customer left"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "CHECKOUT_CANCELLATION_CONFLICT",
+            "message": "checkout cancellation conflicts with the current payment state",
+            "details": {
+              "request_id": "<uuid-4>",
+              "status": "rejected"
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "query_and_webhook_failure",
+      "name": "refund_of_failed_payment",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-3>/refund",
+        "headers": {
+          "Idempotency-Key": "refund-failed"
+        },
+        "body": {
+          "amount": 5,
+          "reason": "duplicate"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "NOT_REFUNDABLE",
+            "message": "Only successful payments can be refunded.",
+            "details": {
+              "reason": "not_successful"
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "initiate",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "cs_baseline",
+            "status": "pending",
+            "authorizationUrl": "https://checkout.example.test/pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_history_before",
+      "request": {
+        "method": "GET",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "has_more": false,
+            "cancellations": [],
+            "capability": {
+              "supported": true,
+              "eligible": true,
+              "reason_code": "eligible"
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_without_key",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
+        "body": {
+          "reason": "customer left"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "reason and Idempotency-Key are required and must respect their length limits"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_request",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
+        "headers": {
+          "Idempotency-Key": "cancel-1"
+        },
+        "body": {
+          "reason": "customer left"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "success": true,
+          "data": {
+            "cancellation": {
+              "payment_conflict": false,
+              "id": "<uuid-6>",
+              "payment_id": "<uuid-5>",
+              "requested_by_app_id": "<uuid-7>",
+              "source": "app",
+              "reason": "customer left",
+              "status": "cancelled",
+              "reason_code": "provider_confirmed",
+              "created_at": "<timestamp>",
+              "updated_at": "<timestamp>",
+              "completed_at": "<timestamp>"
+            },
+            "replayed": false
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_replay",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
+        "headers": {
+          "Idempotency-Key": "cancel-1"
+        },
+        "body": {
+          "reason": "customer left"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "cancellation": {
+              "payment_conflict": false,
+              "id": "<uuid-6>",
+              "payment_id": "<uuid-5>",
+              "requested_by_app_id": "<uuid-7>",
+              "source": "app",
+              "reason": "customer left",
+              "status": "cancelled",
+              "reason_code": "provider_confirmed",
+              "created_at": "<timestamp>",
+              "updated_at": "<timestamp>",
+              "completed_at": "<timestamp>"
+            },
+            "replayed": true
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_key_reused_with_other_reason",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations",
+        "headers": {
+          "Idempotency-Key": "cancel-1"
+        },
+        "body": {
+          "reason": "other"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "IDEMPOTENCY_KEY_REUSED",
+            "message": "this Idempotency-Key was already used for a different refund request"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_history_after",
+      "request": {
+        "method": "GET",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "has_more": false,
+            "cancellations": [
+              {
+                "payment_conflict": false,
+                "id": "<uuid-6>",
+                "payment_id": "<uuid-5>",
+                "requested_by_app_id": "<uuid-7>",
+                "source": "app",
+                "reason": "customer left",
+                "status": "cancelled",
+                "reason_code": "provider_confirmed",
+                "created_at": "<timestamp>",
+                "updated_at": "<timestamp>",
+                "completed_at": "<timestamp>"
+              }
+            ],
+            "capability": {
+              "supported": true,
+              "eligible": false,
+              "reason_code": "cancellation_exists"
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_get",
+      "request": {
+        "method": "GET",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations/<uuid-6>"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "payment_conflict": false,
+            "id": "<uuid-6>",
+            "payment_id": "<uuid-5>",
+            "requested_by_app_id": "<uuid-7>",
+            "source": "app",
+            "reason": "customer left",
+            "status": "cancelled",
+            "reason_code": "provider_confirmed",
+            "created_at": "<timestamp>",
+            "updated_at": "<timestamp>",
+            "completed_at": "<timestamp>"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_get_unknown_request",
+      "request": {
+        "method": "GET",
+        "path": "/v1/merchant/payment/<uuid-5>/cancellations/<uuid-8>"
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "CANCELLATION_NOT_FOUND",
+            "message": "Cancellation request not found"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cancellation",
+      "name": "cancellation_unknown_payment",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-8>/cancellations",
+        "headers": {
+          "Idempotency-Key": "cancel-2"
+        },
+        "body": {
+          "reason": "x"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "PAYMENT_NOT_FOUND",
+            "message": "Payment not found"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "initiate",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/initiate",
+        "body": {
+          "amount": 25,
+          "currency": "USD",
+          "customerEmail": "test@example.test",
+          "customerPhone": "254712345678",
+          "gateway": "stripe",
+          "merchantReference": "merchant-order",
+          "metadata": {
+            "order_id": "1001"
+          },
+          "returnUrl": "https://merchant.example.test/return",
+          "transactionDesc": "Baseline order"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "paymentReference": "cs_baseline",
+            "status": "pending",
+            "authorizationUrl": "https://checkout.example.test/pay"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_without_key",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "body": {
+          "amount": 10,
+          "reason": "requested_by_customer"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Check the refund details",
+            "details": {
+              "fields": {
+                "idempotency_key": "Send an Idempotency-Key of 1 to 255 bytes"
+              }
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_without_reason",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "headers": {
+          "Idempotency-Key": "refund-0"
+        },
+        "body": {
+          "amount": 10
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Check the refund details",
+            "details": {
+              "fields": {
+                "body": "Send amount, reason and optional note"
+              }
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_invalid_reason",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "headers": {
+          "Idempotency-Key": "refund-0"
+        },
+        "body": {
+          "amount": 10,
+          "reason": "changed_mind"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Check the refund details",
+            "details": {
+              "fields": {
+                "reason": "Choose one of: requested_by_customer, duplicate, fraudulent, other"
+              }
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_amount_above_payment",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "headers": {
+          "Idempotency-Key": "refund-0"
+        },
+        "body": {
+          "amount": 26,
+          "reason": "duplicate"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Check the refund details",
+            "details": {
+              "fields": {
+                "amount": "You can refund up to 25.00 USD"
+              }
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_request",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "headers": {
+          "Idempotency-Key": "refund-1"
+        },
+        "body": {
+          "amount": 10,
+          "reason": "requested_by_customer",
+          "note": "Order cancelled"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "success": true,
+          "data": {
+            "payment": {
+              "id": "<uuid-9>",
+              "app_id": "<uuid-10>",
+              "gateway": "stripe",
+              "channel": "stripe",
+              "amount": 25,
+              "refunded_amount": 0,
+              "currency": "USD",
+              "status": "success",
+              "payment_reference": "cs_baseline",
+              "customer_email": "test@example.test",
+              "customer_phone": "254712345678",
+              "merchant_reference": "merchant-order",
+              "checkout_request_id": "cs_baseline",
+              "metadata": {
+                "order_id": "1001",
+                "_tinker_requested_gateway": "stripe",
+                "_tinker_requested_currency": "USD"
+              },
+              "return_url": "https://merchant.example.test/return",
+              "environment": "",
+              "created_at": "<timestamp>",
+              "updated_at": "<timestamp>",
+              "app": {
+                "withdrawals_enabled": false,
+                "id": "<uuid-10>",
+                "user_id": "outcome-owner",
+                "name": "Connector sandbox",
+                "api_key": "",
+                "grant_types": null,
+                "scopes": null,
+                "is_public": false,
+                "is_active": false,
+                "rate_limit_per_hour": 0,
+                "created_at": "<timestamp>",
+                "updated_at": "<timestamp>"
+              },
+              "refundable_amount": 15,
+              "refund_capability": {
+                "supported": true,
+                "partial": true,
+                "reasons": [
+                  "requested_by_customer",
+                  "duplicate",
+                  "fraudulent",
+                  "other"
+                ],
+                "max_amount": 15,
+                "review_required": true,
+                "execution": "provider"
+              },
+              "refunds": [
+                {
+                  "requested_by_app_id": "<uuid-10>",
+                  "id": "<uuid-11>",
+                  "payment_id": "<uuid-9>",
+                  "amount": 10,
+                  "currency": "USD",
+                  "reason": "requested_by_customer",
+                  "note": "Order cancelled",
+                  "source": "app",
+                  "status": "pending_review",
+                  "execution": "provider",
+                  "created_at": "<timestamp>",
+                  "updated_at": "<timestamp>"
+                }
+              ]
+            },
+            "refund": {
+              "requested_by_app_id": "<uuid-10>",
+              "id": "<uuid-11>",
+              "payment_id": "<uuid-9>",
+              "amount": 10,
+              "currency": "USD",
+              "reason": "requested_by_customer",
+              "note": "Order cancelled",
+              "source": "app",
+              "status": "pending_review",
+              "execution": "provider",
+              "created_at": "<timestamp>",
+              "updated_at": "<timestamp>"
+            },
+            "replayed": false
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_replay",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "headers": {
+          "Idempotency-Key": "refund-1"
+        },
+        "body": {
+          "amount": 10,
+          "reason": "requested_by_customer",
+          "note": "Order cancelled"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "payment": {
+              "id": "<uuid-9>",
+              "app_id": "<uuid-10>",
+              "gateway": "stripe",
+              "channel": "stripe",
+              "amount": 25,
+              "refunded_amount": 0,
+              "currency": "USD",
+              "status": "success",
+              "payment_reference": "cs_baseline",
+              "customer_email": "test@example.test",
+              "customer_phone": "254712345678",
+              "merchant_reference": "merchant-order",
+              "checkout_request_id": "cs_baseline",
+              "metadata": {
+                "order_id": "1001",
+                "_tinker_requested_gateway": "stripe",
+                "_tinker_requested_currency": "USD"
+              },
+              "return_url": "https://merchant.example.test/return",
+              "environment": "",
+              "created_at": "<timestamp>",
+              "updated_at": "<timestamp>",
+              "app": {
+                "withdrawals_enabled": false,
+                "id": "<uuid-10>",
+                "user_id": "outcome-owner",
+                "name": "Connector sandbox",
+                "api_key": "",
+                "grant_types": null,
+                "scopes": null,
+                "is_public": false,
+                "is_active": false,
+                "rate_limit_per_hour": 0,
+                "created_at": "<timestamp>",
+                "updated_at": "<timestamp>"
+              },
+              "refundable_amount": 15,
+              "refund_capability": {
+                "supported": true,
+                "partial": true,
+                "reasons": [
+                  "requested_by_customer",
+                  "duplicate",
+                  "fraudulent",
+                  "other"
+                ],
+                "max_amount": 15,
+                "review_required": true,
+                "execution": "provider"
+              },
+              "refunds": [
+                {
+                  "requested_by_app_id": "<uuid-10>",
+                  "id": "<uuid-11>",
+                  "payment_id": "<uuid-9>",
+                  "amount": 10,
+                  "currency": "USD",
+                  "reason": "requested_by_customer",
+                  "note": "Order cancelled",
+                  "source": "app",
+                  "status": "pending_review",
+                  "execution": "provider",
+                  "created_at": "<timestamp>",
+                  "updated_at": "<timestamp>"
+                }
+              ]
+            },
+            "refund": {
+              "requested_by_app_id": "<uuid-10>",
+              "id": "<uuid-11>",
+              "payment_id": "<uuid-9>",
+              "amount": 10,
+              "currency": "USD",
+              "reason": "requested_by_customer",
+              "note": "Order cancelled",
+              "source": "app",
+              "status": "pending_review",
+              "execution": "provider",
+              "created_at": "<timestamp>",
+              "updated_at": "<timestamp>"
+            },
+            "replayed": true
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_key_reused_with_other_amount",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-9>/refund",
+        "headers": {
+          "Idempotency-Key": "refund-1"
+        },
+        "body": {
+          "amount": 11,
+          "reason": "requested_by_customer"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "IDEMPOTENCY_KEY_REUSED",
+            "message": "this Idempotency-Key was already used for a different refund request"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_list",
+      "request": {
+        "method": "GET",
+        "path": "/v1/merchant/payment/<uuid-9>/refunds"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "refunded_amount": 0,
+            "refundable_amount": 15,
+            "refund_capability": {
+              "supported": true,
+              "partial": true,
+              "reasons": [
+                "requested_by_customer",
+                "duplicate",
+                "fraudulent",
+                "other"
+              ],
+              "max_amount": 15,
+              "review_required": true,
+              "execution": "provider"
+            },
+            "refunds": [
+              {
+                "requested_by_app_id": "<uuid-10>",
+                "id": "<uuid-11>",
+                "payment_id": "<uuid-9>",
+                "amount": 10,
+                "currency": "USD",
+                "reason": "requested_by_customer",
+                "note": "Order cancelled",
+                "source": "app",
+                "status": "pending_review",
+                "execution": "provider",
+                "created_at": "<timestamp>",
+                "updated_at": "<timestamp>"
+              }
+            ]
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_get",
+      "request": {
+        "method": "GET",
+        "path": "/v1/merchant/payment/<uuid-9>/refunds/<uuid-11>"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "requested_by_app_id": "<uuid-10>",
+            "id": "<uuid-11>",
+            "payment_id": "<uuid-9>",
+            "amount": 10,
+            "currency": "USD",
+            "reason": "requested_by_customer",
+            "note": "Order cancelled",
+            "source": "app",
+            "status": "pending_review",
+            "execution": "provider",
+            "created_at": "<timestamp>",
+            "updated_at": "<timestamp>"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_get_unknown",
+      "request": {
+        "method": "GET",
+        "path": "/v1/merchant/payment/<uuid-9>/refunds/<uuid-8>"
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "REFUND_NOT_FOUND",
+            "message": "Refund request not found"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_unknown_payment",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-8>/refund",
+        "headers": {
+          "Idempotency-Key": "refund-9"
+        },
+        "body": {
+          "amount": 1,
+          "reason": "duplicate"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "PAYMENT_NOT_FOUND",
+            "message": "Payment not found"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "admin_approve_refund",
+      "request": {
+        "method": "POST",
+        "path": "/admin/refunds/<uuid-11>/approve",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "refund": {
+              "requested_by_app_id": "<uuid-10>",
+              "id": "<uuid-11>",
+              "payment_id": "<uuid-9>",
+              "app_id": "<uuid-10>",
+              "amount": 10,
+              "currency": "USD",
+              "reason": "requested_by_customer",
+              "note": "Order cancelled",
+              "source": "app",
+              "status": "refunded",
+              "execution": "provider",
+              "provider_refund_id": "re_baseline",
+              "provider_status": "succeeded",
+              "provider_attempt": 0,
+              "provider_credentials": "merchant",
+              "wallet_debit_amount": 0,
+              "fee_amount": 0,
+              "reviewed_by_user_id": "outcome-admin",
+              "reviewed_at": "<timestamp>",
+              "completed_at": "<timestamp>",
+              "created_at": "<timestamp>",
+              "updated_at": "<timestamp>"
+            },
+            "reviewer": {
+              "id": "outcome-admin",
+              "name": "Rita Reviewer",
+              "email": "reviewer@example.test"
+            },
+            "payment": {
+              "id": "<uuid-9>",
+              "amount": 25,
+              "currency": "USD",
+              "status": "partially_refunded",
+              "refunded_amount": 10,
+              "gateway": "stripe",
+              "payment_reference": "cs_baseline",
+              "merchant_reference": "merchant-order",
+              "customer_email": "test@example.test",
+              "customer_phone": "254712345678",
+              "provider_managed": false,
+              "created_at": "<timestamp>"
+            },
+            "app": {
+              "id": "<uuid-10>",
+              "name": "Connector sandbox",
+              "owner_user_id": "<uuid-12>"
+            },
+            "execution_available": "provider",
+            "wallet": {
+              "debit_required": false,
+              "balance": 0,
+              "required": 0,
+              "fee": 0,
+              "currency": "USD",
+              "sufficient": true
+            },
+            "allowed_actions": []
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_get_after_approval",
+      "request": {
+        "method": "GET",
+        "path": "/v1/merchant/payment/<uuid-9>/refunds/<uuid-11>"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "requested_by_app_id": "<uuid-10>",
+            "id": "<uuid-11>",
+            "payment_id": "<uuid-9>",
+            "amount": 10,
+            "currency": "USD",
+            "reason": "requested_by_customer",
+            "note": "Order cancelled",
+            "source": "app",
+            "status": "refunded",
+            "execution": "provider",
+            "provider_refund_id": "re_baseline",
+            "reviewed_at": "<timestamp>",
+            "completed_at": "<timestamp>",
+            "created_at": "<timestamp>",
+            "updated_at": "<timestamp>"
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "cancellation_of_refunded_payment",
+      "request": {
+        "method": "POST",
+        "path": "/v1/merchant/payment/<uuid-9>/cancellations",
+        "headers": {
+          "Idempotency-Key": "cancel-paid"
+        },
+        "body": {
+          "reason": "too late"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "success": false,
+          "error": {
+            "code": "CHECKOUT_CANCELLATION_CONFLICT",
+            "message": "checkout cancellation conflicts with the current payment state",
+            "details": {
+              "request_id": "<uuid-13>",
+              "status": "rejected"
+            }
+          },
+          "meta": {
+            "timestamp": "<timestamp>",
+            "environment": ""
+          }
+        }
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "scenario": "query_and_webhook_success",
+      "name": "payment_success_1",
+      "payload": {
+        "id": "evt_<uuid-14>",
+        "data": {
+          "id": "<uuid-2>",
+          "amount": 25,
+          "status": "success",
+          "channel": "stripe",
+          "currency": "USD",
+          "reference": "cs_baseline",
+          "created_at": "<timestamp>",
+          "observation_id": "<uuid-15>"
+        },
+        "meta": {
+          "app_id": "<uuid-16>",
+          "gateway": "stripe",
+          "version": "1.0"
+        },
+        "type": "payment.completed",
+        "source": "payment",
+        "security": {
+          "algorithm": "HMAC-SHA256",
+          "signature": "sha256=<signature>"
+        },
+        "timestamp": "<timestamp>"
+      }
+    },
+    {
+      "scenario": "query_and_webhook_failure",
+      "name": "payment_failed_1",
+      "payload": {
+        "id": "evt_<uuid-17>",
+        "data": {
+          "id": "<uuid-3>",
+          "amount": 25,
+          "status": "expired",
+          "channel": "stripe",
+          "currency": "USD",
+          "reference": "cs_baseline",
+          "created_at": "<timestamp>",
+          "observation_id": "<uuid-18>"
+        },
+        "meta": {
+          "app_id": "<uuid-19>",
+          "gateway": "stripe",
+          "version": "1.0"
+        },
+        "type": "payment.failed",
+        "source": "payment",
+        "security": {
+          "algorithm": "HMAC-SHA256",
+          "signature": "sha256=<signature>"
+        },
+        "timestamp": "<timestamp>"
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "payment_success_1",
+      "payload": {
+        "id": "evt_<uuid-20>",
+        "data": {
+          "id": "<uuid-9>",
+          "amount": 25,
+          "status": "success",
+          "channel": "stripe",
+          "currency": "USD",
+          "reference": "cs_baseline",
+          "created_at": "<timestamp>",
+          "observation_id": "<uuid-21>"
+        },
+        "meta": {
+          "app_id": "<uuid-10>",
+          "gateway": "stripe",
+          "version": "1.0"
+        },
+        "type": "payment.completed",
+        "source": "payment",
+        "security": {
+          "algorithm": "HMAC-SHA256",
+          "signature": "sha256=<signature>"
+        },
+        "timestamp": "<timestamp>"
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_requested_1",
+      "payload": {
+        "id": "evt_<uuid-22>",
+        "data": {
+          "resource": {
+            "id": "<uuid-11>",
+            "note": "Order cancelled",
+            "amount": 10,
+            "reason": "requested_by_customer",
+            "source": "app",
+            "status": "pending_review",
+            "currency": "USD",
+            "execution": "provider",
+            "created_at": "<timestamp>",
+            "payment_id": "<uuid-9>",
+            "updated_at": "<timestamp>",
+            "requested_by_app_id": "<uuid-10>"
+          }
+        },
+        "meta": {
+          "app_id": "<uuid-10>",
+          "version": "1.0"
+        },
+        "type": "refund.updated.v1",
+        "source": "payment",
+        "security": {
+          "algorithm": "HMAC-SHA256",
+          "signature": "sha256=<signature>"
+        },
+        "timestamp": "<timestamp>"
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_completed_1",
+      "payload": {
+        "id": "evt_<uuid-23>",
+        "data": {
+          "resource": {
+            "id": "<uuid-11>",
+            "note": "Order cancelled",
+            "amount": 10,
+            "reason": "requested_by_customer",
+            "source": "app",
+            "status": "processing",
+            "currency": "USD",
+            "execution": "provider",
+            "created_at": "<timestamp>",
+            "payment_id": "<uuid-9>",
+            "updated_at": "<timestamp>",
+            "reviewed_at": "<timestamp>",
+            "requested_by_app_id": "<uuid-10>"
+          }
+        },
+        "meta": {
+          "app_id": "<uuid-10>",
+          "version": "1.0"
+        },
+        "type": "refund.updated.v1",
+        "source": "payment",
+        "security": {
+          "algorithm": "HMAC-SHA256",
+          "signature": "sha256=<signature>"
+        },
+        "timestamp": "<timestamp>"
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_completed_2",
+      "payload": {
+        "id": "evt_<uuid-24>",
+        "data": {
+          "id": "<uuid-9>",
+          "amount": 25,
+          "refund": {
+            "id": "<uuid-11>",
+            "amount": 10,
+            "reason": "requested_by_customer",
+            "status": "refunded",
+            "currency": "USD"
+          },
+          "status": "partially_refunded",
+          "channel": "stripe",
+          "currency": "USD",
+          "reference": "cs_baseline",
+          "created_at": "<timestamp>",
+          "refunded_amount": 10
+        },
+        "meta": {
+          "app_id": "<uuid-10>",
+          "gateway": "stripe",
+          "version": "1.0"
+        },
+        "type": "payment.partially_refunded",
+        "source": "payment",
+        "security": {
+          "algorithm": "HMAC-SHA256",
+          "signature": "sha256=<signature>"
+        },
+        "timestamp": "<timestamp>"
+      }
+    },
+    {
+      "scenario": "refund",
+      "name": "refund_completed_3",
+      "payload": {
+        "id": "evt_<uuid-25>",
+        "data": {
+          "resource": {
+            "id": "<uuid-11>",
+            "note": "Order cancelled",
+            "amount": 10,
+            "reason": "requested_by_customer",
+            "source": "app",
+            "status": "refunded",
+            "currency": "USD",
+            "execution": "provider",
+            "created_at": "<timestamp>",
+            "payment_id": "<uuid-9>",
+            "updated_at": "<timestamp>",
+            "reviewed_at": "<timestamp>",
+            "completed_at": "<timestamp>",
+            "provider_refund_id": "re_baseline",
+            "requested_by_app_id": "<uuid-10>"
+          }
+        },
+        "meta": {
+          "app_id": "<uuid-10>",
+          "version": "1.0"
+        },
+        "type": "refund.updated.v1",
+        "source": "payment",
+        "security": {
+          "algorithm": "HMAC-SHA256",
+          "signature": "sha256=<signature>"
+        },
+        "timestamp": "<timestamp>"
+      }
+    }
+  ]
+}
