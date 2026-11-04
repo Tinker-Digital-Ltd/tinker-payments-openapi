@@ -605,7 +605,7 @@
           "success": false,
           "error": {
             "code": "GATEWAY_REQUEST_REJECTED",
-            "message": "Invalid request."
+            "message": "The payment provider rejected the request. Check the payment details and try again."
           },
           "meta": {
             "timestamp": "<timestamp>",
@@ -1430,20 +1430,6 @@
               "environment": "",
               "created_at": "<timestamp>",
               "updated_at": "<timestamp>",
-              "app": {
-                "withdrawals_enabled": false,
-                "id": "<uuid-10>",
-                "user_id": "outcome-owner",
-                "name": "Connector sandbox",
-                "api_key": "",
-                "grant_types": null,
-                "scopes": null,
-                "is_public": false,
-                "is_active": false,
-                "rate_limit_per_hour": 0,
-                "created_at": "<timestamp>",
-                "updated_at": "<timestamp>"
-              },
               "refundable_amount": 15,
               "refund_capability": {
                 "supported": true,
@@ -1543,20 +1529,6 @@
               "environment": "",
               "created_at": "<timestamp>",
               "updated_at": "<timestamp>",
-              "app": {
-                "withdrawals_enabled": false,
-                "id": "<uuid-10>",
-                "user_id": "outcome-owner",
-                "name": "Connector sandbox",
-                "api_key": "",
-                "grant_types": null,
-                "scopes": null,
-                "is_public": false,
-                "is_active": false,
-                "rate_limit_per_hour": 0,
-                "created_at": "<timestamp>",
-                "updated_at": "<timestamp>"
-              },
               "refundable_amount": 15,
               "refund_capability": {
                 "supported": true,
