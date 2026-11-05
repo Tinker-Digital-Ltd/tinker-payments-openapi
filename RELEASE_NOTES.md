@@ -11,6 +11,15 @@ Nothing here is published. Versions are the numbers in each SDK's source.
 - Initiate success is documented as 200, not 201. The server already sent 200.
 - `emulated_expiry` (cancellation `reason_code`): the provider can't withdraw the checkout, so Tinker declared it expired. The customer can still pay. Don't release goods or re-sell until the payment is terminal.
 
+## Breaking changes
+
+Minor bumps on 0.x, no compatibility layer.
+
+- **Go:** `err.(*ApiException)` no longer matches `FEATURE_NOT_SUPPORTED`. Use `errors.As`.
+- **Java, Kotlin:** a `switch` or `when` expression over `PaymentStatus` no longer compiles without `REVERSED` and `UNKNOWN`.
+- **Java, Kotlin, Go, Ruby:** `expired`, `authorised`, `blocked`, `refunded`, `partially_refunded` and `reversed` were read as pending. They now read as `UNKNOWN` (Java, Kotlin) or are kept as sent (Go, Ruby), so the pending check is false for them.
+- **Kotlin:** request DTO `copy(gateway=)` no longer compiles, `componentN()` returns the `String` id, and `.gateway` is `Gateway?`, so `dto.gateway.value` no longer compiles.
+
 ## SDKs
 
 Guide: `/docs/sdk-upgrade` in the front.
