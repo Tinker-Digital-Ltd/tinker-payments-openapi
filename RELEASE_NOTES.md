@@ -21,6 +21,8 @@ Minor bumps on 0.x, no compatibility layer.
 - **Java, Kotlin, Go, Ruby:** `expired`, `authorised`, `blocked`, `refunded`, `partially_refunded` and `reversed` were read as pending. They now read as `UNKNOWN` (Java, Kotlin) or are kept as sent (Go, Ruby), so the pending check is false for them.
 - **Kotlin:** request DTO `copy(gateway=)` no longer compiles, `componentN()` returns the `String` id, and `.gateway` is `Gateway?`, so `dto.gateway.value` no longer compiles.
 
+- **API:** `/v1/paystack/plans`, `/v1/paystack/plans/{code}`, `/v1/paystack/subscriptions`, `/v1/paystack/subscriptions/{code}` and its `enable` and `disable` actions are removed (404). They were never in the spec and no SDK called them. Tinker plans: `/v1/merchant/subscriptions/plans`. Edit Paystack plans and enable or disable Paystack subscriptions in the Paystack dashboard. Paystack webhooks are unchanged.
+
 ## SDKs
 
 Guide: `/docs/sdk-upgrade` in the front.
