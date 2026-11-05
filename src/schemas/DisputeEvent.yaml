@@ -1,0 +1,57 @@
+description: |
+  Signed event sent when a dispute moves. Verify `security.signature`, and deduplicate on `id`. Other fields may appear and are not part of the contract.
+
+  dispute.opened, dispute.evidence_required, dispute.evidence_submitted, dispute.accepted, dispute.won and dispute.lost follow the dispute outcome. dispute.evidence_submission_pending and dispute.accept_pending mean the request is accepted and the provider step is still pending; the final event follows.
+title: DisputeEvent
+type: object
+required: [id, type, source, timestamp, data, meta, security]
+properties:
+  id:
+    type: string
+    description: Unique event ID. Deduplicate on it.
+  type:
+    type: string
+    enum: [dispute.opened, dispute.evidence_required, dispute.evidence_submitted, dispute.evidence_submission_pending, dispute.accepted, dispute.accept_pending, dispute.won, dispute.lost]
+  source:
+    type: string
+    enum: [dispute]
+  timestamp:
+    type: string
+    format: date-time
+  meta:
+    type: object
+    required: [app_id, version]
+    properties:
+      app_id:
+        type: string
+      version:
+        type: string
+  security:
+    $ref: ./WebhookSecurity.yaml
+  data:
+    type: object
+    required: [dispute_case_id, normalized_case_status]
+    properties:
+      dispute_case_id:
+        type: string
+      normalized_case_status:
+        type: string
+        description: opened, evidence_required, evidence_submitted, under_review, pre_arbitration_open, arbitration_open, won, lost, accepted, expired, prevented or canceled.
+      occurred_at:
+        type: string
+        format: date-time
+      deadline_at:
+        type: string
+        format: date-time
+        nullable: true
+      amount_minor:
+        type: integer
+      currency:
+        type: string
+      submission_id:
+        type: string
+        description: Present on evidence and accept events caused by a submission.
+      submission_type:
+        type: string
+      submission_status:
+        type: string

@@ -187,6 +187,29 @@ for mutate in (
 extra = copy.deepcopy(payment_events["payment.completed"])
 extra["data"]["invented"] = 1
 assert undocumented(extra, payment_event) == ["invented"]
+merchant_events = json.loads((ROOT / "fixtures/merchant-events.json").read_text())
+event_schemas = {}
+for name in ("SubscriptionEvent", "InvoiceEvent", "ManagedPaymentEvent", "DisputeEvent"):
+    definition = spec["components"]["schemas"][name]
+    for event_type in definition["properties"]["type"]["enum"]:
+        event_schemas[event_type] = (name, definition)
+assert set(merchant_events) == set(event_schemas), sorted(set(merchant_events) ^ set(event_schemas))
+assert not {"settlement.processed", "payment.blocked"} & set(event_schemas)
+for event_type, event in merchant_events.items():
+    name, definition = event_schemas[event_type]
+    assert event["type"] == event_type
+    validate(event, {"$ref": "#/components/schemas/" + name})
+    check_signed(event)
+    assert not undocumented(event, definition), (event_type, undocumented(event, definition))
+drifted = copy.deepcopy(merchant_events["dispute.won"])
+drifted["data"].pop("dispute_case_id")
+try:
+    validate(drifted, {"$ref": "#/components/schemas/DisputeEvent"})
+except jsonschema.ValidationError:
+    pass
+else:
+    raise AssertionError("Accepted drifted DisputeEvent")
+print(f"Validated {len(merchant_events)} signed subscription, invoice, payment and dispute events")
 for status in ("partially_refunded", "reversed"):
     for model in ("InitiatePaymentResponse", "QueryPaymentResponse"):
         assert status in spec["components"]["schemas"][model]["properties"]["status"]["enum"]

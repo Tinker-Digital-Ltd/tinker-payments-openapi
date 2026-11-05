@@ -1,0 +1,61 @@
+description: |
+  Signed event sent for a subscription on managed billing. Verify `security.signature`, and deduplicate on `id`. Other fields may appear and are not part of the contract.
+
+  subscription.created, subscription.renewed, subscription.cancelled, subscription.reactivated and subscription.paused follow a status change. subscription.trial_will_end is sent shortly before `trial_ends_at`.
+title: SubscriptionEvent
+type: object
+required: [id, type, source, timestamp, data, meta, security]
+properties:
+  id:
+    type: string
+    description: Unique event ID. Deduplicate on it.
+  type:
+    type: string
+    enum: [subscription.created, subscription.renewed, subscription.cancelled, subscription.reactivated, subscription.paused, subscription.trial_will_end]
+  source:
+    type: string
+    enum: [subscription]
+  timestamp:
+    type: string
+    format: date-time
+  meta:
+    type: object
+    required: [app_id, version]
+    properties:
+      app_id:
+        type: string
+      version:
+        type: string
+  security:
+    $ref: ./WebhookSecurity.yaml
+  data:
+    type: object
+    required: [subscription_id, plan_id, status, account_id]
+    properties:
+      subscription_id:
+        type: string
+      plan_id:
+        type: string
+      status:
+        type: string
+        description: pending, active, cancelled, past_due or paused.
+      account_id:
+        type: string
+      quantity:
+        type: integer
+      unit_amount_minor:
+        type: integer
+      external_customer_id:
+        type: string
+      billing_status:
+        type: string
+        description: For example trialing.
+      trial_ends_at:
+        type: string
+        format: date-time
+      current_period_start:
+        type: string
+        format: date-time
+      current_period_end:
+        type: string
+        format: date-time

@@ -1,0 +1,412 @@
+{
+  "subscription.created": {
+    "id": "evt_subscription_created_fixture",
+    "type": "subscription.created",
+    "source": "subscription",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "subscription_id": "sub-1",
+      "plan_id": "plan-1",
+      "status": "active",
+      "account_id": "acc-1",
+      "quantity": 1,
+      "unit_amount_minor": 2500,
+      "external_customer_id": "cust-1",
+      "current_period_start": "2026-10-01T00:00:00Z",
+      "current_period_end": "2026-11-01T00:00:00Z"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=d707211c73ed651cdcd0f7dcae999efda77482253b0d046190fd7d7913faf7ad",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "subscription.renewed": {
+    "id": "evt_subscription_renewed_fixture",
+    "type": "subscription.renewed",
+    "source": "subscription",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "subscription_id": "sub-1",
+      "plan_id": "plan-1",
+      "status": "active",
+      "account_id": "acc-1",
+      "quantity": 1,
+      "unit_amount_minor": 2500,
+      "external_customer_id": "cust-1",
+      "current_period_start": "2026-10-01T00:00:00Z",
+      "current_period_end": "2026-11-01T00:00:00Z"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=94859022d7e5655e69c30c20e842553a6b8b45dacf2dd0a2dda4e75088f28cca",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "subscription.cancelled": {
+    "id": "evt_subscription_cancelled_fixture",
+    "type": "subscription.cancelled",
+    "source": "subscription",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "subscription_id": "sub-1",
+      "plan_id": "plan-1",
+      "status": "cancelled",
+      "account_id": "acc-1",
+      "quantity": 1,
+      "unit_amount_minor": 2500,
+      "external_customer_id": "cust-1",
+      "current_period_start": "2026-10-01T00:00:00Z",
+      "current_period_end": "2026-11-01T00:00:00Z"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=d17ff5f8622d8e3473597677eab142d803ee01b93bc077b9fcac2c89ce884db6",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "subscription.reactivated": {
+    "id": "evt_subscription_reactivated_fixture",
+    "type": "subscription.reactivated",
+    "source": "subscription",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "subscription_id": "sub-1",
+      "plan_id": "plan-1",
+      "status": "active",
+      "account_id": "acc-1",
+      "quantity": 1,
+      "unit_amount_minor": 2500,
+      "external_customer_id": "cust-1",
+      "current_period_start": "2026-10-01T00:00:00Z",
+      "current_period_end": "2026-11-01T00:00:00Z"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=4b0d853a4c1e6d9d98d4b09820cf8794c3b050ac648470e4db17a5ee96f2e50d",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "subscription.paused": {
+    "id": "evt_subscription_paused_fixture",
+    "type": "subscription.paused",
+    "source": "subscription",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "subscription_id": "sub-1",
+      "plan_id": "plan-1",
+      "status": "paused",
+      "account_id": "acc-1",
+      "quantity": 1,
+      "unit_amount_minor": 2500,
+      "external_customer_id": "cust-1",
+      "current_period_start": "2026-10-01T00:00:00Z",
+      "current_period_end": "2026-11-01T00:00:00Z"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=e60c8d7cac667bfed143f228e245197521958369a981f7993578f355da3ea6fc",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "subscription.trial_will_end": {
+    "id": "evt_subscription_trial_will_end_fixture",
+    "type": "subscription.trial_will_end",
+    "source": "subscription",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "subscription_id": "sub-1",
+      "plan_id": "plan-1",
+      "status": "active",
+      "account_id": "acc-1",
+      "quantity": 1,
+      "unit_amount_minor": 2500,
+      "external_customer_id": "cust-1",
+      "current_period_start": "2026-10-01T00:00:00Z",
+      "current_period_end": "2026-11-01T00:00:00Z",
+      "billing_status": "trialing",
+      "trial_ends_at": "2026-10-23T10:00:00Z"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=17e999a92df0310c517d9d417804837e8134afedea1cbdd23bcf7cea2b48c94c",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "invoice.paid": {
+    "id": "evt_invoice_paid_fixture",
+    "type": "invoice.paid",
+    "source": "invoice",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "invoice_id": "inv-1",
+      "invoice_number": "managed-sub-1-in_1",
+      "subscription_id": "sub-1",
+      "amount": 25,
+      "currency": "USD",
+      "status": "paid",
+      "external_customer_id": "cust-1"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=65b72d9d7e90e8468c6806ad7bae80ce66da03cd680a8288cc3f4ec1ed4399e8",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "invoice.failed": {
+    "id": "evt_invoice_failed_fixture",
+    "type": "invoice.failed",
+    "source": "invoice",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "invoice_id": "inv-1",
+      "invoice_number": "managed-sub-1-in_1",
+      "subscription_id": "sub-1",
+      "amount": 25,
+      "currency": "USD",
+      "status": "uncollectible",
+      "external_customer_id": "cust-1"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=7387eaec467d2736e46fe86baff08f4acc47fd2e33ce473b8b23bd730eaeb580",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "payment.updated": {
+    "id": "evt_payment_updated_fixture",
+    "type": "payment.updated",
+    "source": "payment",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "payment_id": "pay-1",
+      "subscription_id": "sub-1",
+      "external_customer_id": "cust-1",
+      "amount": 25,
+      "currency": "USD",
+      "status": "success",
+      "refunded_minor": 0,
+      "chargeback": false
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=dfbfb0397ee1929573bb52690af6a5d1e9d5ba76b4c4880361243860d1d9ac95",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "dispute.opened": {
+    "id": "evt_dispute_opened_fixture",
+    "type": "dispute.opened",
+    "source": "dispute",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "dispute_case_id": "dsp-1",
+      "normalized_case_status": "opened",
+      "occurred_at": "2026-10-20T10:00:00Z",
+      "deadline_at": "2026-10-30T10:00:00Z",
+      "amount_minor": 2500,
+      "currency": "USD"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=59375dd52f1d5f9d89a2778d60171c82e326b7e5b0a7f2e12cffe2357789880e",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "dispute.evidence_required": {
+    "id": "evt_dispute_evidence_required_fixture",
+    "type": "dispute.evidence_required",
+    "source": "dispute",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "dispute_case_id": "dsp-1",
+      "normalized_case_status": "evidence_required",
+      "occurred_at": "2026-10-20T10:00:00Z",
+      "deadline_at": "2026-10-30T10:00:00Z",
+      "amount_minor": 2500,
+      "currency": "USD"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=44954383bc748defffdf3e4c175e7e1f2d02f87406722ce5d7f2768536a1cdfd",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "dispute.evidence_submitted": {
+    "id": "evt_dispute_evidence_submitted_fixture",
+    "type": "dispute.evidence_submitted",
+    "source": "dispute",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "dispute_case_id": "dsp-1",
+      "normalized_case_status": "evidence_submitted",
+      "occurred_at": "2026-10-20T10:00:00Z",
+      "deadline_at": "2026-10-30T10:00:00Z",
+      "amount_minor": 2500,
+      "currency": "USD",
+      "submission_id": "subm-1",
+      "submission_type": "submit_evidence",
+      "submission_status": "submitted"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=111b4c5db55c78e81b51a24704519a2d5f2c23d8afd81c353cfc01377ece186b",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "dispute.evidence_submission_pending": {
+    "id": "evt_dispute_evidence_submission_pending_fixture",
+    "type": "dispute.evidence_submission_pending",
+    "source": "dispute",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "dispute_case_id": "dsp-1",
+      "normalized_case_status": "opened",
+      "occurred_at": "2026-10-20T10:00:00Z",
+      "deadline_at": "2026-10-30T10:00:00Z",
+      "amount_minor": 2500,
+      "currency": "USD",
+      "submission_id": "subm-1",
+      "submission_type": "submit_evidence",
+      "submission_status": "submitted"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=322091bc38e61a1f8460f5744df007225e932444621b4ad065e4204d9a1aa4c0",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "dispute.accepted": {
+    "id": "evt_dispute_accepted_fixture",
+    "type": "dispute.accepted",
+    "source": "dispute",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "dispute_case_id": "dsp-1",
+      "normalized_case_status": "accepted",
+      "occurred_at": "2026-10-20T10:00:00Z",
+      "deadline_at": "2026-10-30T10:00:00Z",
+      "amount_minor": 2500,
+      "currency": "USD",
+      "submission_id": "subm-2",
+      "submission_type": "accept",
+      "submission_status": "submitted"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=92428f730225041ba52222054313d955d78ac1bc4c8bff312e87a22cfc6d441f",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "dispute.accept_pending": {
+    "id": "evt_dispute_accept_pending_fixture",
+    "type": "dispute.accept_pending",
+    "source": "dispute",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "dispute_case_id": "dsp-1",
+      "normalized_case_status": "opened",
+      "occurred_at": "2026-10-20T10:00:00Z",
+      "deadline_at": "2026-10-30T10:00:00Z",
+      "amount_minor": 2500,
+      "currency": "USD",
+      "submission_id": "subm-2",
+      "submission_type": "accept",
+      "submission_status": "submitted"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=9a427f5905f753a66152ae33dcbb1752bf18dd7ef5a432af7e56294d3d49f18f",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "dispute.won": {
+    "id": "evt_dispute_won_fixture",
+    "type": "dispute.won",
+    "source": "dispute",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "dispute_case_id": "dsp-1",
+      "normalized_case_status": "won",
+      "occurred_at": "2026-10-20T10:00:00Z",
+      "deadline_at": "2026-10-30T10:00:00Z",
+      "amount_minor": 2500,
+      "currency": "USD"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=f719fc7dcc2e8c24c004ec15982391181d2b2cd6802ee977ca0a0a6e067e5a29",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "dispute.lost": {
+    "id": "evt_dispute_lost_fixture",
+    "type": "dispute.lost",
+    "source": "dispute",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "dispute_case_id": "dsp-1",
+      "normalized_case_status": "lost",
+      "occurred_at": "2026-10-20T10:00:00Z",
+      "deadline_at": "2026-10-30T10:00:00Z",
+      "amount_minor": 2500,
+      "currency": "USD"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=2a76bd74c04a89c4d909923a4b04be03ab1375906ade35ca0bdf084e9b9279c5",
+      "algorithm": "HMAC-SHA256"
+    }
+  }
+}

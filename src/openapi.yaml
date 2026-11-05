@@ -154,6 +154,14 @@ components:
       $ref: ./schemas/LifecycleEvent.yaml
     WebhookSecurity:
       $ref: ./schemas/WebhookSecurity.yaml
+    SubscriptionEvent:
+      $ref: ./schemas/SubscriptionEvent.yaml
+    InvoiceEvent:
+      $ref: ./schemas/InvoiceEvent.yaml
+    ManagedPaymentEvent:
+      $ref: ./schemas/ManagedPaymentEvent.yaml
+    DisputeEvent:
+      $ref: ./schemas/DisputeEvent.yaml
     MerchantPlanRequest:
       $ref: ./schemas/MerchantPlanRequest.yaml
     MerchantPlan:

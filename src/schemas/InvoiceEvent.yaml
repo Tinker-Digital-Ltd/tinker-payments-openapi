@@ -1,0 +1,47 @@
+description: |
+  Signed event sent when an invoice of a managed-billing subscription is paid (invoice.paid) or cannot be collected (invoice.failed). Verify `security.signature`, and deduplicate on `id`. Other fields may appear and are not part of the contract.
+title: InvoiceEvent
+type: object
+required: [id, type, source, timestamp, data, meta, security]
+properties:
+  id:
+    type: string
+    description: Unique event ID. Deduplicate on it.
+  type:
+    type: string
+    enum: [invoice.paid, invoice.failed]
+  source:
+    type: string
+    enum: [invoice]
+  timestamp:
+    type: string
+    format: date-time
+  meta:
+    type: object
+    required: [app_id, version]
+    properties:
+      app_id:
+        type: string
+      version:
+        type: string
+  security:
+    $ref: ./WebhookSecurity.yaml
+  data:
+    type: object
+    required: [invoice_id, subscription_id, amount, currency, status]
+    properties:
+      invoice_id:
+        type: string
+      invoice_number:
+        type: string
+      subscription_id:
+        type: string
+      amount:
+        type: number
+        description: Major units.
+      currency:
+        type: string
+      status:
+        type: string
+      external_customer_id:
+        type: string

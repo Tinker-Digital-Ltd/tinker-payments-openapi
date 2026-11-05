@@ -1,0 +1,50 @@
+description: |
+  Signed event sent when a charge of a managed-billing subscription changes: paid, failed, refunded or disputed. Verify `security.signature`, and deduplicate on `id`. Other fields may appear and are not part of the contract.
+title: ManagedPaymentEvent
+type: object
+required: [id, type, source, timestamp, data, meta, security]
+properties:
+  id:
+    type: string
+    description: Unique event ID. Deduplicate on it.
+  type:
+    type: string
+    enum: [payment.updated]
+  source:
+    type: string
+    enum: [payment]
+  timestamp:
+    type: string
+    format: date-time
+  meta:
+    type: object
+    required: [app_id, version]
+    properties:
+      app_id:
+        type: string
+      version:
+        type: string
+  security:
+    $ref: ./WebhookSecurity.yaml
+  data:
+    type: object
+    required: [payment_id, subscription_id, amount, currency, status]
+    properties:
+      payment_id:
+        type: string
+      subscription_id:
+        type: string
+      external_customer_id:
+        type: string
+      amount:
+        type: number
+      currency:
+        type: string
+      status:
+        type: string
+      refunded_minor:
+        type: integer
+        description: Refunded so far, in minor units.
+      chargeback:
+        type: boolean
+        description: True while the charge is disputed.
