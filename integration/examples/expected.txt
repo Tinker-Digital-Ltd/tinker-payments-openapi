@@ -1,0 +1,6 @@
+capabilities futurepay refund=emulated
+initiated PAY-future1 pending
+PAY-future1 reversed
+PAY-done success
+PAY-new brand_new keep waiting
+unsupported mpesa wallet stripe
