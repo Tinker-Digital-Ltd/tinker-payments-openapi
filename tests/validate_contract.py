@@ -207,6 +207,14 @@ except jsonschema.ValidationError:
     pass
 else:
     raise AssertionError("Accepted drifted DisputeEvent")
+leaky = copy.deepcopy(merchant_events["dispute.won"])
+leaky["data"]["provider_dispute_id"] = "dp_1"
+try:
+    validate(leaky, {"$ref": "#/components/schemas/DisputeEvent"})
+except jsonschema.ValidationError:
+    pass
+else:
+    raise AssertionError("Accepted provider field in DisputeEvent data")
 print(f"Validated {len(merchant_events)} signed subscription, invoice, payment and dispute events")
 for status in ("partially_refunded", "reversed"):
     for model in ("InitiatePaymentResponse", "QueryPaymentResponse"):

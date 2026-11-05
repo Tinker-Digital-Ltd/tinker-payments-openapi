@@ -24,6 +24,7 @@ Minor bumps on 0.x, no compatibility layer.
 - **Kotlin:** request DTO `copy(gateway=)` no longer compiles, `componentN()` returns the `String` id, and `.gateway` is `Gateway?`, so `dto.gateway.value` no longer compiles.
 
 - **API:** `/v1/paystack/plans`, `/v1/paystack/plans/{code}`, `/v1/paystack/subscriptions`, `/v1/paystack/subscriptions/{code}` and its `enable` and `disable` actions are removed (404). They were never in the spec and no SDK called them. Tinker plans: `/v1/merchant/subscriptions/plans`. Edit Paystack plans and enable or disable Paystack subscriptions in the Paystack dashboard. Paystack webhooks are unchanged.
+- **Dispute webhooks:** `data` carries only `dispute_case_id`, `normalized_case_status`, `occurred_at`, `deadline_at`, `amount_minor`, `currency` and, on submission events, `submission_id`, `submission_type`, `submission_status`. Removed: `provider`, `provider_dispute_id`, `provider_event_code`, `provider_event_id`, `event_id`, `event_type`, `event_source`, `idempotency_key`, `execution_status`, `execution_message`, and `meta.provider`.
 
 ## SDKs
 
