@@ -1,0 +1,49 @@
+description: |
+  Signed event sent when a refund, a withdrawal or a checkout cancellation changes state. `data.resource` is the Refund, Payout or Cancellation, as the matching read returns it. Delivery is at least once; deduplicate on `id`.
+
+  Checkout expiry: for a provider that cannot withdraw a checkout (M-Pesa), Tinker declares it expired. The event is checkout.cancellation.updated.v1 with status `cancelled` and reason_code `emulated_expiry`. The payment stays pending and the customer can still pay. Do not release goods or re-sell until the payment is terminal: a late payment sends payment.completed, and the Cancellation then has `payment_conflict`.
+title: LifecycleEvent
+type: object
+required:
+- id
+- type
+- source
+- timestamp
+- data
+- meta
+- security
+properties:
+  id:
+    type: string
+  type:
+    type: string
+    enum:
+    - refund.updated.v1
+    - withdrawal.updated.v1
+    - checkout.cancellation.updated.v1
+  source:
+    type: string
+    enum:
+    - payment
+  timestamp:
+    type: string
+    format: date-time
+  data:
+    type: object
+    required:
+    - resource
+    properties:
+      resource:
+        type: object
+  meta:
+    type: object
+    required:
+    - app_id
+    - version
+    properties:
+      app_id:
+        type: string
+      version:
+        type: string
+  security:
+    $ref: ./WebhookSecurity.yaml

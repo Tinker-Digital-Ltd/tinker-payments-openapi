@@ -118,14 +118,7 @@ def sort_maps(value):
     return value
 
 
-for name, model in [
-    ("refund", "Refund"),
-    ("withdrawal", "Payout"),
-    ("checkout-cancellation", "Cancellation"),
-]:
-    event = json.loads((ROOT / f"fixtures/{name}-webhook.json").read_text())
-    assert event["source"] == "payment"
-    validate(event["data"]["resource"], {"$ref": "#/components/schemas/" + model})
+def signature_of(event):
     unsigned = {
         key: sort_maps(event[key])
         for key in ["id", "type", "source", "timestamp", "data", "meta"]
@@ -133,22 +126,71 @@ for name, model in [
     encoded = json.dumps(unsigned, separators=(",", ":"), ensure_ascii=False)
     for char in ("<", ">", "&", "\u2028", "\u2029"):
         encoded = encoded.replace(char, f"\\u{ord(char):04x}")
-    signature = (
+    return (
         "sha256="
         + hmac.new(b"webhook-secret", encoded.encode(), hashlib.sha256).hexdigest()
     )
-    assert hmac.compare_digest(signature, event["security"]["signature"]), (
+
+
+def check_signed(event):
+    validate(event["security"], {"$ref": "#/components/schemas/WebhookSecurity"})
+    assert hmac.compare_digest(signature_of(event), event["security"]["signature"]), (
         "Invalid Go-signed fixture"
     )
+
+
+def undocumented(value, definition):
+    if not isinstance(value, dict) or "properties" not in definition:
+        return []
+    found = [key for key in value if key not in definition["properties"]]
+    for key, item in value.items():
+        if key in definition["properties"]:
+            found += undocumented(item, definition["properties"][key])
+    return found
+
+
+for name, model in [
+    ("refund", "Refund"),
+    ("withdrawal", "Payout"),
+    ("checkout-cancellation", "Cancellation"),
+]:
+    event = json.loads((ROOT / f"fixtures/{name}-webhook.json").read_text())
+    validate(event, {"$ref": "#/components/schemas/LifecycleEvent"})
+    validate(event["data"]["resource"], {"$ref": "#/components/schemas/" + model})
+    check_signed(event)
 print("Validated three Go-signed lifecycle events")
 
-reversed_event = json.loads((ROOT / "fixtures/payment-reversed-webhook.json").read_text())
-validate(reversed_event, {"$ref": "#/components/schemas/PaymentEvent"})
-assert reversed_event["type"] == "payment.reversed" and reversed_event["data"]["status"] == "reversed"
+payment_events = json.loads((ROOT / "fixtures/payment-events.json").read_text())
+payment_event = spec["components"]["schemas"]["PaymentEvent"]
+sent = set(payment_event["properties"]["type"]["enum"])
+assert set(payment_events) == sent, sorted(set(payment_events) ^ sent)
+assert "payment.created" not in sent
+for event_type, event in payment_events.items():
+    assert event["type"] == event_type
+    validate(event, {"$ref": "#/components/schemas/PaymentEvent"})
+    check_signed(event)
+    assert not undocumented(event, payment_event), (event_type, undocumented(event, payment_event))
+assert payment_events["payment.reversed"]["data"]["status"] == "reversed"
+for mutate in (
+    lambda e: e.update(type="payment.created"),
+    lambda e: e["data"].pop("reference"),
+    lambda e: e.pop("security"),
+):
+    drifted = copy.deepcopy(payment_events["payment.completed"])
+    mutate(drifted)
+    try:
+        validate(drifted, {"$ref": "#/components/schemas/PaymentEvent"})
+    except jsonschema.ValidationError:
+        pass
+    else:
+        raise AssertionError("Accepted drifted PaymentEvent")
+extra = copy.deepcopy(payment_events["payment.completed"])
+extra["data"]["invented"] = 1
+assert undocumented(extra, payment_event) == ["invented"]
 for status in ("partially_refunded", "reversed"):
     for model in ("InitiatePaymentResponse", "QueryPaymentResponse"):
         assert status in spec["components"]["schemas"][model]["properties"]["status"]["enum"]
-print("Validated payment.reversed event and payment statuses")
+print(f"Validated {len(payment_events)} signed payment events and payment statuses")
 
 SENT_STATUSES = {
     "pending", "authorised", "success", "completed", "failed", "blocked", "refunded",

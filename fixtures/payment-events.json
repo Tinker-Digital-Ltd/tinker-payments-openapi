@@ -1,0 +1,183 @@
+{
+  "payment.completed": {
+    "id": "evt_completed_fixture",
+    "type": "payment.completed",
+    "source": "payment",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "id": "pay-1",
+      "status": "success",
+      "reference": "PAY-1",
+      "amount": 100,
+      "currency": "USD",
+      "channel": "card",
+      "created_at": "2026-10-15T10:00:00Z",
+      "paid_at": "2026-10-15T10:01:00Z",
+      "observation_id": "obs-1",
+      "attempt_id": "att-1",
+      "operation_id": "op-1"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "gateway": "stripe",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=e1bb80cabf767f3daff81b45233fd301668a0b5be161d3f7443272035483f532",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "payment.failed": {
+    "id": "evt_failed_fixture",
+    "type": "payment.failed",
+    "source": "payment",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "id": "pay-1",
+      "status": "expired",
+      "reference": "PAY-1",
+      "amount": 100,
+      "currency": "USD",
+      "channel": "card",
+      "created_at": "2026-10-15T10:00:00Z",
+      "observation_id": "obs-1",
+      "attempt_id": "att-1",
+      "operation_id": "op-1"
+    },
+    "meta": {
+      "app_id": "app-1",
+      "gateway": "stripe",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=18d1c218ac8b22e246202ce592b32eaaf8c784353564eb5f411bcedd09b8656e",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "payment.refunded": {
+    "id": "evt_refunded_fixture",
+    "type": "payment.refunded",
+    "source": "payment",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "id": "pay-1",
+      "status": "refunded",
+      "reference": "PAY-1",
+      "amount": 100,
+      "currency": "USD",
+      "channel": "card",
+      "created_at": "2026-10-15T10:00:00Z",
+      "paid_at": "2026-10-15T10:01:00Z",
+      "refunded_amount": 100,
+      "refund": {
+        "id": "ref-1",
+        "amount": 100,
+        "currency": "USD",
+        "reason": "requested_by_customer",
+        "status": "completed"
+      }
+    },
+    "meta": {
+      "app_id": "app-1",
+      "gateway": "stripe",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=c3da9fc01d4668ed617df934007ee5494f905e3d97ed71df93327bd591721e74",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "payment.partially_refunded": {
+    "id": "evt_partially_refunded_fixture",
+    "type": "payment.partially_refunded",
+    "source": "payment",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "id": "pay-1",
+      "status": "partially_refunded",
+      "reference": "PAY-1",
+      "amount": 100,
+      "currency": "USD",
+      "channel": "card",
+      "created_at": "2026-10-15T10:00:00Z",
+      "paid_at": "2026-10-15T10:01:00Z",
+      "refunded_amount": 40,
+      "refund": {
+        "id": "ref-1",
+        "amount": 40,
+        "currency": "USD",
+        "reason": "requested_by_customer",
+        "status": "completed"
+      }
+    },
+    "meta": {
+      "app_id": "app-1",
+      "gateway": "stripe",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=65fac0f55080ea5cc543180116afdc6f4abf4206e70db12b4ebc89d760a134e5",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "payment.refund_failed": {
+    "id": "evt_refund_failed_fixture",
+    "type": "payment.refund_failed",
+    "source": "payment",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "id": "pay-1",
+      "status": "success",
+      "reference": "PAY-1",
+      "amount": 100,
+      "currency": "USD",
+      "channel": "card",
+      "created_at": "2026-10-15T10:00:00Z",
+      "paid_at": "2026-10-15T10:01:00Z",
+      "refunded_amount": 0,
+      "refund": {
+        "id": "ref-1",
+        "amount": 40,
+        "currency": "USD",
+        "reason": "requested_by_customer",
+        "status": "failed",
+        "failure_message": "Provider cancelled the refund"
+      }
+    },
+    "meta": {
+      "app_id": "app-1",
+      "gateway": "stripe",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=4f5452a624b96ef91f340d853b0d1bb1175cbd862f43e8eab6c5d4dd645f0af0",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "payment.reversed": {
+    "id": "evt_reversed_fixture",
+    "type": "payment.reversed",
+    "source": "payment",
+    "timestamp": "2026-10-20T10:00:00Z",
+    "data": {
+      "id": "pay-1",
+      "status": "reversed",
+      "reference": "PAY-1",
+      "amount": 100,
+      "currency": "USD",
+      "channel": "card",
+      "created_at": "2026-10-15T10:00:00Z",
+      "paid_at": "2026-10-15T10:01:00Z",
+      "refunded_amount": 0
+    },
+    "meta": {
+      "app_id": "app-1",
+      "gateway": "stripe",
+      "version": "1.0"
+    },
+    "security": {
+      "signature": "sha256=6c1b57efae590d19d588b8f592a656a6ddcbe9e3a4a37b3e0cc3d8564643611c",
+      "algorithm": "HMAC-SHA256"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+type: object
+required:
+- signature
+- algorithm
+properties:
+  signature:
+    type: string
+    description: sha256= and the hex HMAC-SHA256 of the event without `security`, signed with the app webhook secret.
+  algorithm:
+    type: string
+    enum:
+    - HMAC-SHA256

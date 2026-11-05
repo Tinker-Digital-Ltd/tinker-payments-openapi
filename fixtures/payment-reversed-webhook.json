@@ -1,1 +1,0 @@
-{"data":{"amount":100,"channel":"bank","created_at":"2026-10-15T10:00:00Z","currency":"USD","id":"pay-1","paid_at":"2026-10-15T10:01:00Z","reference":"PAY-1","refunded_amount":0,"status":"reversed"},"id":"evt_reversed_fixture","meta":{"app_id":"app-1","version":"1.0"},"source":"payment","timestamp":"2026-10-20T10:00:00Z","type":"payment.reversed"}

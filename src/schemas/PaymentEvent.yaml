@@ -1,4 +1,11 @@
-description: Signed payment event sent to the app's webhook URL. payment.reversed means collected funds were taken back after success, for example a late bank return; refunded_amount keeps what was refunded before.
+description: |
+  Signed event sent to the app's webhook URL when a payment reaches an outcome. Verify `security.signature` on the raw bytes, and deduplicate on `id`.
+
+  Sent: payment.completed, payment.failed (failed, expired or cancelled), payment.refunded, payment.partially_refunded, payment.refund_failed and payment.reversed. A pending payment sends no event, and payment.created is never sent.
+
+  payment.reversed means collected funds were taken back after success, for example a late bank return; refunded_amount keeps what was refunded before. payment.refund_failed means the provider failed a refund it had accepted; data.refund holds the failed refund.
+
+  M-Pesa checkout expiry is emulated by Tinker: the payment stays pending and no payment.failed is sent. The customer can still pay, which sends payment.completed. See LifecycleEvent for the expiry signal.
 title: PaymentEvent
 type: object
 required:
@@ -7,6 +14,8 @@ required:
 - source
 - timestamp
 - data
+- meta
+- security
 properties:
   id:
     type: string
@@ -14,11 +23,11 @@ properties:
   type:
     type: string
     enum:
-    - payment.created
     - payment.completed
     - payment.failed
     - payment.refunded
     - payment.partially_refunded
+    - payment.refund_failed
     - payment.reversed
   source:
     type: string
@@ -35,6 +44,7 @@ properties:
     - reference
     - amount
     - currency
+    - created_at
     properties:
       id:
         type: string
@@ -57,6 +67,50 @@ properties:
         format: date-time
       refunded_amount:
         type: number
-        description: Present on payment.refunded, payment.partially_refunded and payment.reversed.
+        description: Present on payment.refunded, payment.partially_refunded, payment.refund_failed and payment.reversed.
+      refund:
+        type: object
+        description: Present on payment.refunded, payment.partially_refunded and payment.refund_failed.
+        required:
+        - id
+        - amount
+        - currency
+        - reason
+        - status
+        properties:
+          id:
+            type: string
+          amount:
+            type: number
+          currency:
+            type: string
+          reason:
+            type: string
+          status:
+            type: string
+          failure_message:
+            type: string
+            description: Present on payment.refund_failed.
+      observation_id:
+        type: string
+        description: Present on payment.completed and payment.failed.
+      attempt_id:
+        type: string
+        description: Present on payment.completed and payment.failed when the outcome belongs to an attempt.
+      operation_id:
+        type: string
+        description: Present with attempt_id.
   meta:
     type: object
+    required:
+    - app_id
+    - version
+    properties:
+      app_id:
+        type: string
+      version:
+        type: string
+      gateway:
+        type: string
+  security:
+    $ref: ./WebhookSecurity.yaml

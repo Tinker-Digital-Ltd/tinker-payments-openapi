@@ -150,6 +150,10 @@ components:
       $ref: ./schemas/StructuredError.yaml
     PaymentEvent:
       $ref: ./schemas/PaymentEvent.yaml
+    LifecycleEvent:
+      $ref: ./schemas/LifecycleEvent.yaml
+    WebhookSecurity:
+      $ref: ./schemas/WebhookSecurity.yaml
     MerchantPlanRequest:
       $ref: ./schemas/MerchantPlanRequest.yaml
     MerchantPlan:
