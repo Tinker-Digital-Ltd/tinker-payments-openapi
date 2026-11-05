@@ -1,3 +1,31 @@
+# Gateway standard (unreleased)
+
+Nothing here is published. Versions are the numbers in each SDK's source.
+
+## Contract
+
+- `gateway` is any provider id. `GET /v1/merchant/payment/capabilities?currency=&country=` lists connected providers and a mode per feature: `native`, `emulated`, `manual` or `unavailable`. Accept feature ids you don't know.
+- An `unavailable` feature returns 422 `FEATURE_NOT_SUPPORTED`. `details` has `gateway`, `feature` and `alternatives`. It has no `request_id` and no `status`, and nothing is stored. Unsupported cancellation used to return `CHECKOUT_CANCELLATION_UNSUPPORTED`, which can still appear from the cancellation endpoint.
+- `completed` is a legacy alias of `success`. Only `completed` is mapped by the SDKs; `authorised`, `succeeded`, `captured`, `blocked`, `expired` and `abandoned` are in the spec and unmapped.
+- Initiate success is documented as 200, not 201. The server already sent 200.
+- `emulated_expiry` (cancellation `reason_code`): the provider can't withdraw the checkout, so Tinker declared it expired. The customer can still pay. Don't release goods or re-sell until the payment is terminal.
+
+## SDKs
+
+Guide: `/docs/sdk-upgrade` in the front.
+
+- **Go** 0.4.0 to 0.10.0 (the file was stale; notes were at 0.9.0). `Transactions().Capabilities`, `types.PESAPAL`. `*errors.FeatureNotSupportedException` embeds `*ApiException`: `errors.As` works for both; `err.(*ApiException)` no longer matches. `ParsePaymentStatus`: `completed` is `success`; an unknown status is kept as sent (was `pending`).
+- **Node** 0.6.0 to 0.7.0. `Gateways`, `capabilities()`, `errors.FeatureNotSupportedError extends ApiError`. `completed` is `success`. Unknown statuses were already kept.
+- **Python** 0.6.0 to 0.7.0. `Gateways`, `capabilities()`, `FeatureNotSupportedError(ApiError)`. `completed` is `success`. Unknown statuses were already kept.
+- **PHP** no bump (no version file; latest tag v0.4.0). `Gateway::PESAPAL`, `capabilities()`, `FeatureNotSupportedException extends ApiException`. `status` is `PaymentStatus|string`: `completed` is `SUCCESS`, `reversed` is the new `REVERSED`, an unknown status stays a string. These used to throw `ValueError`. `$t->status->value` fails on a string; use `PaymentStatus::text()`.
+- **Ruby** 0.5.0 to 0.6.0. `Gateway::PESAPAL`, `capabilities(currency:, country:)`, `FeatureNotSupportedException < ApiException`. `completed` is `success`, `reversed` is new, an unknown status is kept as sent (was `pending`, so `pending?` is now false for it).
+- **Java** 0.5.0 to 0.6.0. `Gateway.PESAPAL`, `Gateway.fromValue`, `capabilities()`, string-gateway constructors; a bare `null` gateway argument is now ambiguous. `getGateway()` is null for unknown ids; use `getGatewayId()`. `FeatureNotSupportedException extends ApiException`. `PaymentStatus` adds `REVERSED` and `UNKNOWN`; `completed` is `SUCCESS`; an unknown status is `UNKNOWN` (was `PENDING`); `getStatusValue()` is the raw value. Exhaustive switches need two new cases.
+- **Kotlin** 0.4.0 to 0.5.0. `Gateway.PESAPAL`, `capabilities()`. Request DTOs hold `gatewayId: String`; `.gateway` is `Gateway?` (null for unknown ids); `copy(gateway=)` and `componentN()` change. `FeatureNotSupportedException` added; `ApiException` is now `open`. `PaymentStatus` adds `REVERSED` and `UNKNOWN`; `completed` is `SUCCESS`; an unknown status is `UNKNOWN` (was `PENDING`); `rawStatus` is the raw value. Exhaustive `when` needs two new branches.
+
+## Examples
+
+`integration/examples/` has one example per SDK. `integration/examples/run.sh [go node python php ruby java kotlin]` serves the `gateway.cases` rows of `fixtures/merchant-lifecycle.json` on loopback and runs each example through the real SDK. Output must match `expected.txt`. `PAY-done` and `PAY-new` are the fixture's query row with status `completed` and `brand_new`. Set `TINKER_SDK_ROOT` to the folder holding the seven SDK checkouts; Kotlin needs JDK 17.
+
 # Merchant lifecycle contract (unreleased)
 
 Added all eleven refund, merchant withdrawal and checkout cancellation operations, typed request/resource/capability/error/pagination schemas, and shared HTTP/signature fixtures for all seven SDKs. Reconciled versioned base URLs and existing initiation/query field names and success envelopes with runtime handlers.
