@@ -1,5 +1,5 @@
 BadRequestError:
-  description: 'Bad Request - Invalid request format or validation errors. Code VALIDATION_ERROR; the message names the field, for example "amount is required". Never contains parser or validator internals. An unknown gateway returns VALIDATION_ERROR on initiate and INVALID_GATEWAY on query.'
+  description: 'Bad Request - Invalid request format or validation errors. Code VALIDATION_ERROR; the message names the field, for example "amount is required". Never contains parser or validator internals. An unknown gateway returns INVALID_GATEWAY on initiate and query.'
   content:
     application/json:
       schema:
