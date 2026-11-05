@@ -15,15 +15,12 @@ properties:
     - authorised
     - success
     - completed
-    - succeeded
-    - captured
     - failed
     - blocked
     - refunded
     - partially_refunded
     - cancelled
     - expired
-    - abandoned
     - reversed
   authorizationUrl:
     type: string

@@ -149,3 +149,12 @@ for status in ("partially_refunded", "reversed"):
     for model in ("InitiatePaymentResponse", "QueryPaymentResponse"):
         assert status in spec["components"]["schemas"][model]["properties"]["status"]["enum"]
 print("Validated payment.reversed event and payment statuses")
+
+SENT_STATUSES = {
+    "pending", "authorised", "success", "completed", "failed", "blocked", "refunded",
+    "partially_refunded", "cancelled", "expired", "reversed",
+}
+for model in ("InitiatePaymentResponse", "QueryPaymentResponse"):
+    enum = set(spec["components"]["schemas"][model]["properties"]["status"]["enum"])
+    assert enum == SENT_STATUSES, f"{model} status enum differs: {sorted(enum ^ SENT_STATUSES)}"
+print("Validated payment status enums against the statuses the API sends")
