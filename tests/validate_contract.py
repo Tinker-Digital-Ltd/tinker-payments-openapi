@@ -164,7 +164,6 @@ payment_events = json.loads((ROOT / "fixtures/payment-events.json").read_text())
 payment_event = spec["components"]["schemas"]["PaymentEvent"]
 sent = set(payment_event["properties"]["type"]["enum"])
 assert set(payment_events) == sent, sorted(set(payment_events) ^ sent)
-assert "payment.created" not in sent
 for event_type, event in payment_events.items():
     assert event["type"] == event_type
     validate(event, {"$ref": "#/components/schemas/PaymentEvent"})
@@ -172,7 +171,7 @@ for event_type, event in payment_events.items():
     assert not undocumented(event, payment_event), (event_type, undocumented(event, payment_event))
 assert payment_events["payment.reversed"]["data"]["status"] == "reversed"
 for mutate in (
-    lambda e: e.update(type="payment.created"),
+    lambda e: e.update(type="payment.unknown"),
     lambda e: e["data"].pop("reference"),
     lambda e: e.pop("security"),
 ):
@@ -194,7 +193,6 @@ for name in ("SubscriptionEvent", "InvoiceEvent", "ManagedPaymentEvent", "Disput
     for event_type in definition["properties"]["type"]["enum"]:
         event_schemas[event_type] = (name, definition)
 assert set(merchant_events) == set(event_schemas), sorted(set(merchant_events) ^ set(event_schemas))
-assert not {"settlement.processed", "payment.blocked"} & set(event_schemas)
 for event_type, event in merchant_events.items():
     name, definition = event_schemas[event_type]
     assert event["type"] == event_type

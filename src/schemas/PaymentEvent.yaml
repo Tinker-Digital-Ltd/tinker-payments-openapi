@@ -1,7 +1,7 @@
 description: |
   Signed event sent to the app's webhook URL when a payment reaches an outcome. Verify `security.signature` on the raw bytes, and deduplicate on `id`.
 
-  Sent: payment.completed, payment.failed (failed, expired or cancelled), payment.refunded, payment.partially_refunded, payment.refund_failed and payment.reversed. A pending payment sends no event, and payment.created is never sent.
+  Sent: payment.completed, payment.failed (failed, expired or cancelled), payment.refunded, payment.partially_refunded, payment.refund_failed and payment.reversed. A pending payment sends no event.
 
   payment.reversed means collected funds were taken back after success, for example a late bank return; refunded_amount keeps what was refunded before. payment.refund_failed means the provider failed a refund it had accepted; data.refund holds the failed refund.
 
