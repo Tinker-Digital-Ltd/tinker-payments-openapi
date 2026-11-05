@@ -21,5 +21,9 @@ properties:
     type: boolean
   execution:
     type: string
+    description: How a full refund is carried out.
+  partial_execution:
+    type: string
+    description: How a refund below the payment amount is carried out.
   unavailable_reason:
     type: string
