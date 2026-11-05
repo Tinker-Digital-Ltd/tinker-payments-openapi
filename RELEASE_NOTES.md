@@ -8,6 +8,7 @@ Nothing here is published. Versions are the numbers in each SDK's source.
 - An `unavailable` feature returns 422 `FEATURE_NOT_SUPPORTED`. `details` has `gateway`, `feature` and `alternatives`. It has no `request_id` and no `status`, and nothing is stored. Unsupported cancellation used to return `CHECKOUT_CANCELLATION_UNSUPPORTED`. It now appears only when Stripe can't cancel that checkout (for example a non-Checkout reference); `details` has the stored `request_id` and `status`.
 - `completed` is a legacy alias of `success`; only `completed` is mapped by the SDKs. `succeeded`, `captured` and `abandoned` were removed from the status enum: the API never sends them. `authorised`, `blocked` and `expired` are sent but not mapped by the SDKs; they stay readable as sent. Treat unknown statuses as in progress.
 - An unknown `gateway` on initiate returns 400 `INVALID_GATEWAY`, message `Invalid gateway` (was `VALIDATION_ERROR`), as query does. SDKs need no change.
+- Dispute evidence for Paystack adds the types `customer_name` (required) and `customer_phone` (needed only when the payment has no phone). Dispute endpoints are not in this spec. A missing value is a validation error naming the field; nothing is sent to Paystack.
 - Initiate success is documented as 200, not 201. The server already sent 200.
 - `emulated_expiry` (cancellation `reason_code`): the provider can't withdraw the checkout, so Tinker declared it expired. The customer can still pay. Don't release goods or re-sell until the payment is terminal.
 
