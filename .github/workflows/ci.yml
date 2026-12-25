@@ -46,6 +46,7 @@ jobs:
           - {language: ruby, repository: tinker-payments-ruby-sdk, path: tinker-pay-ruby-sdk}
           - {language: java, repository: tinker-payments-java-sdk, path: tinker-pay-java-sdk}
           - {language: kotlin, repository: tinker-payments-kotlin-sdk, path: tinker-pay-kotlin-sdk}
+          - {language: rust, repository: tinker-payments-rust-sdk, path: tinker-payments-rust-sdk}
     steps:
       - uses: actions/checkout@v4
         with:

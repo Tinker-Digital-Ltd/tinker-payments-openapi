@@ -25,11 +25,15 @@ run() {
       export TINKER_KOTLIN_RUNNER_SOURCE="$here/kotlin/Example.kt" TINKER_KOTLIN_RUNNER_OUTPUT="$work/kotlin"
       (cd "$sdks/tinker-pay-kotlin-sdk" && gradle -q --no-daemon -Pkotlin.compiler.execution.strategy=in-process -I "$here/../runners/kotlin/runner.gradle" compileLifecycleRunner) >&2
       "${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "$work/kotlin:$(cat "$work/kotlin/classpath")" ExampleKt ;;
+    rust)
+      mkdir -p "$work/rust/src" && cp "$here/rust/main.rs" "$work/rust/src/main.rs"
+      printf '[package]\nname = "example"\nedition = "2021"\n[dependencies]\ntinker-payments = { path = "%s" }\ntokio = { version = "1", features = ["macros", "rt"] }\n' "$sdks/tinker-payments-rust-sdk" > "$work/rust/Cargo.toml"
+      CARGO_TARGET_DIR="$sdks/tinker-payments-rust-sdk/target" cargo run -q --manifest-path "$work/rust/Cargo.toml" ;;
     *) echo "Unsupported language: $1" >&2; return 2 ;;
   esac
 }
 
-for lang in "${@:-go node python php ruby java kotlin}"; do
+for lang in "${@:-go node python php ruby java kotlin rust}"; do
   for l in $lang; do
     run "$l" | diff - "$here/expected.txt" && echo "$l ok"
   done

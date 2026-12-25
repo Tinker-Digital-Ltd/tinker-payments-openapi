@@ -228,4 +228,4 @@ ruff check .
 python3 tests/validate_contract.py
 ```
 
-The shared fixture suite in `fixtures/` is consumed by all seven SDKs. Existing source documents were initially untracked; this change establishes them as the modular spec baseline because lifecycle references depend on the existing auth/payment definitions. Generated SDK examples remain separate. Backend deployment, sandbox parity and financial recovery validation remain release gates before package publication.
+The shared fixture suite in `fixtures/` is consumed by all eight SDKs. Existing source documents were initially untracked; this change establishes them as the modular spec baseline because lifecycle references depend on the existing auth/payment definitions. Generated SDK examples remain separate. Backend deployment, sandbox parity and financial recovery validation remain release gates before package publication.
