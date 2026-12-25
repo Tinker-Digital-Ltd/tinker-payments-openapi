@@ -12,6 +12,9 @@ info:
   contact:
     name: Tinker Payments Support
     url: https://payments.tinker.co.ke/support
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
 servers:
 - url: https://api.tinkerpayments.com/v1
   description: Production

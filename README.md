@@ -187,7 +187,7 @@ docker run --rm -v "$PWD:/spec" redocly/cli:latest lint src/openapi.yaml
 
 ## License
 
-This OpenAPI specification is part of the Tinker Payments project.
+MIT. See [LICENSE](LICENSE).
 
 ## Contributing
 
