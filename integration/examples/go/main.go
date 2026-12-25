@@ -24,7 +24,7 @@ func main() {
 
 	providers, err := tx.Capabilities("KES", "KE")
 	check(err)
-	for _, p := range providers {
+	for _, p := range providers.Providers {
 		if p.Gateway == "futurepay" {
 			fmt.Println("capabilities", p.Gateway, "refund="+p.Capabilities["refund"])
 		}
