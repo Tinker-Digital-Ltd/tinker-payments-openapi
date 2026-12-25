@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: npx --yes @redocly/cli@2.64.0 lint src/openapi.yaml
+      - run: ./merge-openapi.sh
+      - run: python tests/validate_contract.py
+
+  sdk-examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The Node SDK repository is private, so its example cannot be checked out here.
+        include:
+          - {language: go, repository: tinker-payments-go-sdk, path: tinker-payments-go-sdk}
+          - {language: python, repository: tinker-payments-py-sdk, path: tinker-payments-py-sdk}
+          - {language: php, repository: tinker-payments-php-sdk, path: tinker-pay-php-sdk}
+          - {language: ruby, repository: tinker-payments-ruby-sdk, path: tinker-pay-ruby-sdk}
+          - {language: java, repository: tinker-payments-java-sdk, path: tinker-pay-java-sdk}
+          - {language: kotlin, repository: tinker-payments-kotlin-sdk, path: tinker-pay-kotlin-sdk}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: openapi
+      - uses: actions/checkout@v4
+        with:
+          repository: Tinker-Digital-Ltd/${{ matrix.repository }}
+          path: ${{ matrix.path }}
+      - if: matrix.language == 'java' || matrix.language == 'kotlin'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - if: matrix.language == 'kotlin'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - if: matrix.language == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.language == 'python'
+        run: python -m pip install ./${{ matrix.path }}
+      - if: matrix.language == 'php'
+        run: composer install --working-dir=${{ matrix.path }}
+      - run: openapi/integration/examples/run.sh ${{ matrix.language }}
+        env:
+          TINKER_SDK_ROOT: ${{ github.workspace }}

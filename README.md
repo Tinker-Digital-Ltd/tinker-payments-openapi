@@ -13,15 +13,18 @@ tinker-payments-openapi/
 │   ├── schemas/              # Request/response schemas
 │   └── components/           # Reusable components (errors, security)
 ├── merge-openapi.sh          # Script to bundle into single file
-└── examples/                 # SDK generation examples
+├── fixtures/                 # Contract fixtures shared with the SDKs
+├── integration/              # SDK runners and examples
+└── tests/                    # Contract validation
 ```
 
 ## Quick Start
 
 ### Prerequisites
 
-- Docker (for bundling the OpenAPI spec)
-- [OpenAPI Generator](https://openapi-generator.tech/) (for SDK generation)
+- Node.js (for linting and bundling the OpenAPI spec)
+- Python 3 (for contract validation)
+- Docker with [OpenAPI Generator](https://openapi-generator.tech/) (for SDK generation)
 
 ### Building the OpenAPI Specification
 
@@ -108,10 +111,6 @@ docker run --rm -v "${PWD}:/local" openapitools/openapi-generator-cli:latest-rel
     --additional-properties=gemName=tinker_payments,gemVersion=1.0.0
 ```
 
-## Example Scripts
-
-See the `examples/` directory for ready-to-use SDK generation scripts for various languages.
-
 ## Customization
 
 ### Generator Options
@@ -143,13 +142,13 @@ docker run --rm -v "${PWD}:/local" openapitools/openapi-generator-cli:latest-rel
 
 1. **Obtain JWT Token**
    ```bash
-   curl -X POST https://payments.tinker.co.ke/auth/token \
+   curl -X POST https://api.tinkerpayments.com/v1/auth/token \
      -d "credentials=base64_encoded_public_key:secret_key"
    ```
 
 2. **Use Token in API Requests**
    ```bash
-   curl -X POST https://payments.tinker.co.ke/api/payment/initiate \
+   curl -X POST https://api.tinkerpayments.com/v1/merchant/payment/initiate \
      -H "Authorization: Bearer YOUR_JWT_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{
@@ -157,7 +156,7 @@ docker run --rm -v "${PWD}:/local" openapitools/openapi-generator-cli:latest-rel
        "currency": "KES",
        "gateway": "mpesa",
        "merchantReference": "ORDER-12345",
-       "callbackUrl": "https://example.com/webhooks/payment",
+       "returnUrl": "https://example.com/return",
        "customerPhone": "+254712345678"
      }'
    ```
@@ -165,8 +164,10 @@ docker run --rm -v "${PWD}:/local" openapitools/openapi-generator-cli:latest-rel
 ### Endpoints
 
 - `POST /auth/token` - Authenticate and get JWT token
-- `POST /api/payment/initiate` - Initiate a payment
-- `POST /api/payment/query` - Query payment status
+- `POST /merchant/payment/initiate` - Initiate a payment
+- `POST /merchant/payment/query` - Query payment status
+
+See `src/openapi.yaml` for the full list.
 
 ## Validation
 
@@ -194,8 +195,8 @@ When updating the API specification:
 
 1. Modify the appropriate files in `src/` directory
 2. Run `./merge-openapi.sh` to regenerate `openapi.yaml`
-3. Test the generated SDKs to ensure compatibility
-4. Commit both the source files and the bundled `openapi.yaml`
+3. Run the contract validation below
+4. Commit the source files; the bundled `openapi.yaml` is generated and not committed
 
 ## Resources
 
@@ -223,6 +224,7 @@ Run contract validation after bundling:
 npx --yes @redocly/cli@2.64.0 lint src/openapi.yaml
 npx --yes @redocly/cli@2.64.0 bundle src/openapi.yaml -o openapi.yaml
 python3 -m pip install -r requirements-dev.txt
+ruff check .
 python3 tests/validate_contract.py
 ```
 
